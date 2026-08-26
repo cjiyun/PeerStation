@@ -7,7 +7,7 @@
           <div class="sidebar-label">메뉴</div>
 
           <router-link to="/courses" class="sidebar-item">
-            <span class="si-icon">📚</span> 강의 목록
+            <span class="si-icon">📚</span> 인수인계 자료
           </router-link>
 
           <router-link
@@ -15,7 +15,15 @@
             to="/enrollments"
             class="sidebar-item"
           >
-            <span class="si-icon">✅</span> 내 수강 목록
+            <span class="si-icon">✅</span> 내 온보딩 목록
+          </router-link>
+
+          <router-link
+            v-if="isInstructor"
+            to="/courses/new"
+            class="sidebar-item"
+          >
+            <span class="si-icon">✍️</span> 자료 등록
           </router-link>
 
           <router-link to="/mypage" class="sidebar-item active">
@@ -39,14 +47,17 @@
             <h2 class="profile-name">{{ auth.user?.name || '사용자' }}</h2>
             <p class="profile-email">{{ auth.user?.email || '-' }}</p>
             <span class="badge" :class="isInstructor ? 'badge-amber' : 'badge-blue'">
-              {{ isInstructor ? '강사' : '학생' }}
+              {{ isInstructor ? '자료 작성자' : '신입사원' }}
             </span>
           </div>
         </div>
 
         <!-- 학생 화면 -->
         <section v-if="!isInstructor" class="recommend-section">
-          <h3 class="section-title">추천 강의</h3>
+          <h3 class="section-title">AI 맞춤 인수인계 자료 추천</h3>
+          <p class="section-subtitle">
+            직무·부서·기존 학습 이력을 분석해 지금 읽어야 할 자료를 우선순위대로 보여줍니다.
+          </p>
 
           <p v-if="recommendMessage" class="recommend-message">
             {{ recommendMessage }}
@@ -71,24 +82,31 @@
           </p>
 
           <p v-else class="empty-text">
-            아직 추천할 강의가 없습니다.
+            아직 추천할 인수인계 자료가 없습니다.
           </p>
+
+          <!--
+            TODO(frontend): 매핑표의 '추가' 항목 - AI가 인수인계 자료 작성자 중
+            수강신청을 많이 받은 사람이나 같은 커리큘럼을 진행한 선배를 추천하는 기능은
+            아직 백엔드 엔드포인트가 없어 미구현이다.
+            recommend-service 에 작성자/선배 추천 API가 추가되면 이 아래에 섹션을 붙일 것.
+          -->
         </section>
 
         <!-- 강사 화면 -->
         <section v-else class="instructor-section">
           <div class="section-head">
-            <h3 class="section-title">내가 등록한 강좌</h3>
-            <span class="section-subtitle">등록한 강좌와 강좌별 수강생 수를 확인할 수 있습니다.</span>
+            <h3 class="section-title">내가 등록한 인수인계 자료</h3>
+            <span class="section-subtitle">등록한 자료와 자료별 온보딩 참여자 수를 확인할 수 있습니다.</span>
           </div>
 
           <div class="summary-cards">
             <div class="summary-card">
-              <div class="summary-label">등록 강좌 수</div>
+              <div class="summary-label">등록 자료 수</div>
               <div class="summary-value">{{ myCourses.length }}</div>
             </div>
             <div class="summary-card">
-              <div class="summary-label">총 수강생 수</div>
+              <div class="summary-label">총 온보딩 참여자 수</div>
               <div class="summary-value">{{ totalEnrollmentCount }}</div>
             </div>
           </div>
@@ -112,7 +130,7 @@
               <div class="course-card-top">
                 <div>
                   <h4 class="course-title">{{ course.title }}</h4>
-                  <p class="course-desc">{{ course.description || '설명이 없습니다.' }}</p>
+                  <p class="course-desc">{{ course.description || '자료 설명이 없습니다.' }}</p>
                 </div>
                 <span
                   class="status-badge"
@@ -125,27 +143,32 @@
               <div class="course-meta-grid">
                 <div class="meta-box">
                   <div class="meta-label">카테고리</div>
-                  <div class="meta-value">{{ course.category || '-' }}</div>
+                  <div class="meta-value">{{ categoryLabel(course.category) }}</div>
                 </div>
+                <!--
+                  TODO(frontend): 매핑표상 '결제' 개념이 '자료 신청'으로 바뀌므로
+                  이 가격 항목은 최종적으로 사라지는 것이 맞다.
+                  백엔드 price 필드 정리가 확정되면 이 블록도 함께 제거할 것.
+                -->
                 <div class="meta-box">
                   <div class="meta-label">가격</div>
                   <div class="meta-value">{{ formatPrice(course.price) }}</div>
                 </div>
                 <div class="meta-box">
-                  <div class="meta-label">수강생 수</div>
+                  <div class="meta-label">온보딩 참여자 수</div>
                   <div class="meta-value">
                     {{ course.enrollment_count ?? course.enrollmentCount ?? 0 }}명
                   </div>
                 </div>
                 <div class="meta-box">
-                  <div class="meta-label">강좌 ID</div>
+                  <div class="meta-label">자료 ID</div>
                   <div class="meta-value">#{{ course.id }}</div>
                 </div>
               </div>
 
               <div class="course-card-actions">
                 <router-link :to="`/courses/${course.id}`" class="action-btn action-primary">
-                  강좌 보기
+                  자료 보기
                 </router-link>
               </div>
             </div>
@@ -156,7 +179,7 @@
           </p>
 
           <p v-else class="empty-text">
-            아직 등록한 강좌가 없습니다.
+            아직 등록한 인수인계 자료가 없습니다.
           </p>
         </section>
       </main>
@@ -172,19 +195,21 @@ import CourseCard from '@/components/CourseCard.vue'
 import { useAuthStore } from '@/store/auth.js'
 import { enrollmentApi } from '@/api/enrollment.js'
 import { courseApi } from '@/api/course.js'
+import { categoryLabel } from '@/constants/domain.js'
 
 const router = useRouter()
 const auth = useAuthStore()
 
+// INSTRUCTOR = 인수인계 자료 작성자 (Knowledge Owner)
 const isInstructor = computed(() => auth.user?.role === 'INSTRUCTOR')
 
-/* 학생용 */
+/* 신입사원(STUDENT)용 */
 const recommendations = ref([])
 const recommendLoading = ref(true)
 const recommendError = ref('')
 const recommendMessage = ref('')
 
-/* 강사용 */
+/* 자료 작성자(INSTRUCTOR)용 */
 const myCourses = ref([])
 const instructorLoading = ref(true)
 const instructorError = ref('')
@@ -225,13 +250,13 @@ async function loadStudentRecommendations() {
   try {
     if (!auth.user) {
       console.warn('[MyPage] auth.user is missing')
-      recommendError.value = '추천 강의를 준비 중입니다.'
+      recommendError.value = '추천 자료를 준비 중입니다.'
       return
     }
 
     if (!auth.user.id) {
       console.warn('[MyPage] auth.user.id is missing:', auth.user)
-      recommendError.value = '추천 강의를 준비 중입니다.'
+      recommendError.value = '추천 자료를 준비 중입니다.'
       return
     }
 
@@ -256,7 +281,7 @@ async function loadStudentRecommendations() {
     }
   } catch (error) {
     console.error('[MyPage] failed to load recommendations:', error)
-    recommendError.value = '현재 추천 강의를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
+    recommendError.value = '현재 추천 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
   } finally {
     recommendLoading.value = false
   }
@@ -266,13 +291,13 @@ async function loadInstructorCourses() {
   try {
     if (!auth.user) {
       console.warn('[MyPage] instructor auth.user is missing')
-      instructorError.value = '강좌 정보를 불러오지 못했습니다.'
+      instructorError.value = '자료 정보를 불러오지 못했습니다.'
       return
     }
 
     if (!auth.user.id) {
       console.warn('[MyPage] instructor auth.user.id is missing:', auth.user)
-      instructorError.value = '강좌 정보를 불러오지 못했습니다.'
+      instructorError.value = '자료 정보를 불러오지 못했습니다.'
       return
     }
 
@@ -315,7 +340,7 @@ async function loadInstructorCourses() {
     console.log('[MyPage] filtered myCourses =', myCourses.value)
   } catch (error) {
     console.error('[MyPage] failed to load instructor courses:', error)
-    instructorError.value = '현재 강좌 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
+    instructorError.value = '현재 자료 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
   } finally {
     instructorLoading.value = false
   }

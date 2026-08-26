@@ -4,12 +4,12 @@
       <!-- 좌측 브랜딩 -->
       <div class="login-left">
         <div class="brand">
-          <img src="@/assets/images/logo/main_logo.png" alt="LearnNexus" class="brand-logo" />
-          <span class="brand-name">LearnNexus</span>
+          <img src="@/assets/images/logo/main_logo.png" :alt="BRAND_NAME" class="brand-logo" />
+          <span class="brand-name">{{ BRAND_NAME }}</span>
         </div>
         <div class="brand-content">
           <h2>다시 만나서<br>반갑습니다</h2>
-          <p>로그인하고 나만의 학습 여정을 이어가세요.</p>
+          <p>사내 계정으로 로그인하고 온보딩 여정을 이어가세요.</p>
           <ul class="feature-list">
             <li v-for="f in features" :key="f">
               <span class="dot"></span>{{ f }}
@@ -26,17 +26,17 @@
           <!-- 로그인 영역 -->
           <div v-if="!showRegister" class="section">
             <h3 class="section-title">로그인</h3>
-            <p class="section-desc">LearnNexus 계정으로 로그인합니다.</p>
+            <p class="section-desc">{{ BRAND_NAME }} 사내 계정으로 로그인합니다.</p>
             <button class="btn btn-primary btn-full" @click="handleOAuth">로그인</button>
             <div class="switch-link">
               계정이 없으신가요?
-              <button class="text-btn" @click="showRegister = true">회원가입</button>
+              <button class="text-btn" @click="showRegister = true">사내 계정 등록</button>
             </div>
           </div>
 
           <!-- 회원가입 영역 -->
           <div v-else class="section">
-            <h3 class="section-title">회원가입</h3>
+            <h3 class="section-title">사내 계정 등록</h3>
             <form @submit.prevent="handleRegister" class="form">
               <div class="form-group">
                 <label class="form-label">이름</label>
@@ -44,7 +44,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label">이메일</label>
-                <input v-model="registerForm.email" type="email" class="form-input" placeholder="user@example.com" required />
+                <input v-model="registerForm.email" type="email" class="form-input" placeholder="name@company.com" required />
               </div>
               <div class="form-group">
                 <label class="form-label">비밀번호</label>
@@ -52,16 +52,21 @@
               </div>
               <div class="form-group">
                 <label class="form-label">역할</label>
+                <!--
+                  role 값(STUDENT/INSTRUCTOR)은 백엔드 계약이라 그대로 두고 라벨만 매핑한다.
+                  STUDENT    = 신입사원 / 온보딩 대상자 (New Joiner)
+                  INSTRUCTOR = 인수인계 자료 작성자 (Knowledge Owner)
+                -->
                 <select v-model="registerForm.role" class="form-input">
-                  <option value="STUDENT">학생</option>
-                  <option value="INSTRUCTOR">강사</option>
+                  <option value="STUDENT">신입사원 (온보딩 대상자)</option>
+                  <option value="INSTRUCTOR">자료 작성자 (기존 직원)</option>
                 </select>
               </div>
               <div v-if="error" class="error-msg">{{ error }}</div>
               <div v-if="success" class="success-msg">{{ success }}</div>
               <button type="submit" class="btn btn-primary btn-full" :disabled="loading">
                 <span v-if="loading">가입 중...</span>
-                <span v-else>회원가입</span>
+                <span v-else>사내 계정 등록</span>
               </button>
             </form>
             <div class="switch-link">
@@ -80,6 +85,7 @@
 import { ref } from 'vue'
 import { useAuthStore } from '@/store/auth.js'
 import { authApi } from '@/api/auth.js'
+import { BRAND_NAME } from '@/constants/domain.js'
 
 const auth = useAuthStore()
 
@@ -90,7 +96,7 @@ const success = ref('')
 
 const registerForm = ref({ name: '', email: '', password: '', role: 'STUDENT' })
 
-const features = ['수강 중인 강의 이어보기', '맞춤 강의 추천', '수료증 관리']
+const features = ['내 온보딩 미션 이어서 수행', '직무 맞춤 인수인계 자료 추천', '소속 부서·직무 정보 확인']
 
 function handleOAuth() {
   auth.redirectToLogin()
@@ -102,14 +108,14 @@ async function handleRegister() {
   loading.value = true
   try {
     await authApi.register(registerForm.value)
-    success.value = '회원가입 완료! 로그인 페이지로 이동합니다.'
+    success.value = '사내 계정 등록 완료! 로그인 화면으로 이동합니다.'
     registerForm.value = { name: '', email: '', password: '', role: 'STUDENT' }
     setTimeout(() => {
       showRegister.value = false
       success.value = ''
     }, 2000)
   } catch (e) {
-    error.value = e.response?.data?.message || '회원가입에 실패했습니다.'
+    error.value = e.response?.data?.message || '사내 계정 등록에 실패했습니다.'
   } finally {
     loading.value = false
   }

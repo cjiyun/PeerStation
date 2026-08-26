@@ -1,21 +1,29 @@
 <template>
   <router-link :to="`/courses/${course.id}`" class="course-card">
-    <!-- 썸네일 -->
-    <div class="card-thumb" :class="thumbBg">
-      <img v-if="thumbSrc" :src="thumbSrc" :alt="course.title" class="thumb-img" />
-      <div v-else class="thumb-placeholder">{{ course.category?.charAt(0) }}</div>
+    <!-- 카테고리 아이콘 -->
+    <div class="card-thumb" :class="cat.bg">
+      <span class="thumb-icon">{{ cat.icon }}</span>
     </div>
 
     <!-- 내용 -->
     <div class="card-body">
-      <span class="badge" :class="badgeClass">{{ course.category }}</span>
+      <span class="badge" :class="cat.badge">{{ cat.label }}</span>
       <h3 class="card-title">{{ course.title }}</h3>
       <div class="card-meta">
-        <span class="instructor">{{ course.instructorName }}</span>
-        <span class="price">₩{{ Number(course.price).toLocaleString() }}</span>
+        <!-- instructorName = 인수인계 자료 작성자 (Knowledge Owner) -->
+        <span class="instructor">작성자 {{ course.instructorName || '-' }}</span>
+
+        <!--
+          TODO(frontend): 매핑표상 '결제'는 '신입사원의 필요 인수인계 자료 신청'으로 바뀐다.
+          즉 이 화면에서 금액 노출은 사라지는 것이 맞다.
+          다만 백엔드 Course.price 가 @NotNull 이라 로직은 그대로 두었으니,
+          제거 여부가 확정되면 아래 한 줄과 등록 폼의 가격 입력란을 함께 정리할 것.
+        -->
+        <span class="price">₩{{ formattedPrice }}</span>
       </div>
       <div class="card-footer">
-        <span class="enrolled">수강생 {{ course.enrollmentCount?.toLocaleString() }}명</span>
+        <!-- enrollmentCount = 온보딩 참여자 수 -->
+        <span class="enrolled">온보딩 참여자 {{ formattedCount }}명</span>
       </div>
     </div>
   </router-link>
@@ -23,32 +31,23 @@
 
 <script setup>
 import { computed } from 'vue'
+import { resolveCategory } from '@/constants/domain.js'
 
 const props = defineProps({
   course: { type: Object, required: true }
 })
 
-const categoryConfig = {
-  '백엔드':    { bg: 'thumb-teal',   badge: 'badge-teal',   thumb: 'spring_boot' },
-  '프론트엔드':{ bg: 'thumb-teal',   badge: 'badge-teal',   thumb: 'vue_js' },
-  'DevOps':   { bg: 'thumb-blue',   badge: 'badge-blue',   thumb: 'docker' },
-  '데이터':   { bg: 'thumb-purple', badge: 'badge-purple', thumb: 'python' },
-  'AI':       { bg: 'thumb-pink',   badge: 'badge-pink',   thumb: 'generative_ai' },
-}
+// enum(BACKEND...) 이든 이미 변환된 라벨('개발')이든 모두 처리
+const cat = computed(() => resolveCategory(props.course.category))
 
-const config = computed(() => categoryConfig[props.course.category] || { bg: 'thumb-gray', badge: 'badge-gray' })
-const thumbBg = computed(() => config.value.bg)
-const badgeClass = computed(() => config.value.badge)
+const formattedPrice = computed(() => {
+  const value = Number(props.course.price ?? 0)
+  return Number.isNaN(value) ? '0' : value.toLocaleString()
+})
 
-// 썸네일 이미지 동적 import
-const thumbSrc = computed(() => {
-  const key = props.course.thumbnail || config.value.thumb
-  if (!key) return null
-  try {
-    return new URL(`../assets/images/courses/${key}.png`, import.meta.url).href
-  } catch {
-    return null
-  }
+const formattedCount = computed(() => {
+  const value = Number(props.course.enrollmentCount ?? 0)
+  return Number.isNaN(value) ? '0' : value.toLocaleString()
 })
 </script>
 
@@ -81,16 +80,9 @@ const thumbSrc = computed(() => {
 .thumb-purple { background: #EEEDFE; }
 .thumb-pink   { background: #FBEAF0; }
 .thumb-gray   { background: #F1EFE8; }
-.thumb-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 16px;
-}
-.thumb-placeholder {
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--color-text-muted);
+.thumb-icon {
+  font-size: 44px;
+  line-height: 1;
 }
 .card-body {
   padding: 14px 16px;

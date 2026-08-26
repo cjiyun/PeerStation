@@ -7,25 +7,33 @@
         <div class="detail-hero-inner">
           <!-- 좌측 상세 정보 -->
           <div class="detail-info fade-in-up">
-            <span class="badge" :class="badgeClass">{{ displayCategory }}</span>
+            <span class="badge" :class="cat.badge">{{ cat.label }}</span>
             <h1 class="detail-title">{{ course.title }}</h1>
             <p class="detail-desc">
-              {{ course.description || '실무 전문가가 직접 설계한 커리큘럼으로 체계적으로 학습하세요.' }}
+              {{ course.description || '이 자료에 대한 설명이 아직 등록되지 않았습니다.' }}
             </p>
 
             <div class="detail-meta">
-              <span>강사: {{ displayInstructorName }}</span>
-              <span>수강생: {{ displayEnrollmentCount }}명</span>
+              <!-- instructorName = 인수인계 자료 작성자 (Knowledge Owner) -->
+              <span>작성자: {{ displayInstructorName }}</span>
+              <!-- enrollmentCount = 온보딩 참여자 수 -->
+              <span>온보딩 참여자: {{ displayEnrollmentCount }}명</span>
             </div>
           </div>
 
-          <!-- 우측 결제/수강 카드 -->
+          <!-- 우측 신청 카드 -->
           <div class="enroll-card fade-in">
-            <div class="enroll-thumb" :class="thumbBg">
-              <img v-if="thumbSrc" :src="thumbSrc" :alt="course.title" />
+            <div class="enroll-thumb" :class="cat.bg">
+              <span class="thumb-icon">{{ cat.icon }}</span>
             </div>
 
             <div class="enroll-body">
+              <!--
+                TODO(frontend): 매핑표상 '결제' → '신입사원의 필요 인수인계 자료 신청' 이라
+                사내 자료에 금액 표시는 사라지는 것이 맞다. 백엔드 Course.price 가
+                @NotNull 이라 로직·필드는 그대로 두었으니, 제거가 확정되면
+                아래 금액 표시와 등록 폼의 가격 입력란을 함께 정리할 것.
+              -->
               <div class="enroll-price">₩{{ displayPrice }}</div>
 
               <button
@@ -45,9 +53,9 @@
               </p>
 
               <ul class="enroll-info-list">
-                <li>✅ 즉시 수강 가능</li>
-                <li>✅ 평생 소장</li>
-                <li>✅ 수료증 발급</li>
+                <li>✅ 승인 즉시 열람 가능</li>
+                <li>✅ 온보딩 미션 목록에 자동 추가</li>
+                <li>✅ 작성자에게 추가 문의 가능</li>
               </ul>
             </div>
           </div>
@@ -60,7 +68,7 @@
     </div>
 
     <div v-else class="loading-center">
-      <p class="empty-text">강의 정보를 불러오지 못했습니다.</p>
+      <p class="empty-text">인수인계 자료 정보를 불러오지 못했습니다.</p>
     </div>
   </div>
 </template>
@@ -72,6 +80,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import { useCourseStore } from '@/store/course.js'
 import { enrollmentApi } from '@/api/enrollment.js'
 import { useAuthStore } from '@/store/auth.js'
+import { resolveCategory } from '@/constants/domain.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -80,25 +89,16 @@ const auth = useAuthStore()
 
 const enrolling = ref(false)
 const enrollError = ref('')
-const enrollmentStatus = ref('NONE') // NONE | PENDING | ACTIVE
+// NONE | PENDING | ACTIVE
+// ACTIVE = 온보딩 과정 승인 완료 -> 학습 권한 활성화
+const enrollmentStatus = ref('NONE')
 
 const course = computed(() => courseStore.selectedCourse)
 const loading = computed(() => courseStore.loading)
+// INSTRUCTOR = 인수인계 자료 작성자 (Knowledge Owner)
 const isInstructor = computed(() => auth.user?.role === 'INSTRUCTOR')
 
-const categoryConfig = {
-  '백엔드': { badge: 'badge-teal', bg: 'thumb-teal', thumb: 'spring_boot' },
-  '프론트엔드': { badge: 'badge-teal', bg: 'thumb-teal', thumb: 'vue_js' },
-  'DevOps': { badge: 'badge-blue', bg: 'thumb-blue', thumb: 'kubernetes' },
-  '데이터': { badge: 'badge-purple', bg: 'thumb-purple', thumb: 'python' },
-  'AI': { badge: 'badge-pink', bg: 'thumb-pink', thumb: 'generative_ai' },
-}
-
-const config = computed(() => categoryConfig[course.value?.category] || {})
-const badgeClass = computed(() => config.value.badge || 'badge-gray')
-const thumbBg = computed(() => config.value.bg || 'thumb-gray')
-
-const displayCategory = computed(() => course.value?.category || '-')
+const cat = computed(() => resolveCategory(course.value?.category))
 
 const displayInstructorName = computed(() => {
   return (
@@ -107,7 +107,7 @@ const displayInstructorName = computed(() => {
     course.value?.instructor?.name ||
     course.value?.instructor_name ||
     course.value?.ownerName ||
-    '강사 정보 없음'
+    '작성자 정보 없음'
   )
 })
 
@@ -125,22 +125,12 @@ const displayPrice = computed(() => {
   return Number.isNaN(value) ? '0' : value.toLocaleString()
 })
 
-const thumbSrc = computed(() => {
-  const key = course.value?.thumbnail || config.value.thumb
-  if (!key) return null
-
-  try {
-    return new URL(`../assets/images/courses/${key}.png`, import.meta.url).href
-  } catch {
-    return null
-  }
-})
-
 const buttonLabel = computed(() => {
-  if (isInstructor.value) return '강사 계정은 신청 불가'
-  if (enrollmentStatus.value === 'ACTIVE') return '내 수강 목록으로 이동'
-  if (enrollmentStatus.value === 'PENDING') return '신청 완료 · 결제 처리 중'
-  return '결제하고 수강하기'
+  if (isInstructor.value) return '자료 작성자는 신청 불가'
+  if (enrollmentStatus.value === 'ACTIVE') return '내 온보딩 목록으로 이동'
+  // TODO(frontend): 매핑표상 '결제'는 '자료 신청'이다. 결제 로직 정리 시 아래 두 문구도 함께 확정할 것.
+  if (enrollmentStatus.value === 'PENDING') return '신청 완료 · 승인 처리 중'
+  return '이 자료 학습 신청하기'
 })
 
 const buttonDisabled = computed(() => {
@@ -152,18 +142,18 @@ const buttonDisabled = computed(() => {
 
 const helperText = computed(() => {
   if (isInstructor.value) {
-    return '강사 계정은 본인 강의를 수강 신청할 수 없습니다.'
+    return '자료 작성자 계정은 온보딩 학습을 신청할 수 없습니다.'
   }
 
   if (enrollmentStatus.value === 'ACTIVE') {
-    return '이미 수강 중인 강의입니다. 내 수강 목록에서 바로 이어서 학습할 수 있습니다.'
+    return '이미 학습 권한이 활성화된 자료입니다. 내 온보딩 목록에서 바로 이어서 볼 수 있습니다.'
   }
 
   if (enrollmentStatus.value === 'PENDING') {
-    return '수강 신청이 접수되었습니다. 결제/처리 상태가 반영되면 내 수강 목록에서 확인할 수 있습니다.'
+    return '학습 신청이 접수되었습니다. 온보딩 과정 승인이 완료되면 학습 권한이 자동으로 활성화됩니다.'
   }
 
-  return '결제를 진행하면 수강 신청이 함께 처리됩니다.'
+  return '신청하면 이 자료가 내 온보딩 미션 목록에 추가됩니다.'
 })
 
 async function loadEnrollmentStatus() {
@@ -200,12 +190,12 @@ async function handlePrimaryAction() {
   enrollError.value = ''
 
   if (!course.value?.id) {
-    enrollError.value = '강의 정보가 올바르지 않습니다.'
+    enrollError.value = '자료 정보가 올바르지 않습니다.'
     return
   }
 
   if (isInstructor.value) {
-    enrollError.value = '강사 계정은 본인 강의를 수강 신청할 수 없습니다.'
+    enrollError.value = '자료 작성자 계정은 온보딩 학습을 신청할 수 없습니다.'
     return
   }
 
@@ -225,7 +215,7 @@ async function handlePrimaryAction() {
     enrollmentStatus.value = 'PENDING'
   } catch (e) {
     console.error('[CourseDetail] enroll failed:', e)
-    enrollError.value = e.response?.data?.message || '결제/수강 신청에 실패했습니다.'
+    enrollError.value = e.response?.data?.message || '학습 신청에 실패했습니다.'
   } finally {
     enrolling.value = false
   }
@@ -312,15 +302,14 @@ watch(
   justify-content: center;
 }
 
-.enroll-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 20px;
+.enroll-thumb .thumb-icon {
+  font-size: 56px;
+  line-height: 1;
 }
 
 .thumb-teal { background: #E1F5EE; }
 .thumb-blue { background: #E6F1FB; }
+.thumb-amber { background: #FAEEDA; }
 .thumb-purple { background: #EEEDFE; }
 .thumb-pink { background: #FBEAF0; }
 .thumb-gray { background: #F1EFE8; }

@@ -3,14 +3,20 @@
     <div class="header-inner">
       <!-- 로고 -->
       <router-link to="/" class="logo">
-        <img src="@/assets/images/logo/main_logo.png" alt="LearnNexus" class="logo-img" />
-        <span class="logo-text">LearnNexus</span>
+        <img src="@/assets/images/logo/main_logo.png" :alt="BRAND_NAME" class="logo-img" />
+        <span class="logo-text">{{ BRAND_NAME }}</span>
       </router-link>
 
       <!-- 네비게이션 -->
       <nav class="nav-links" v-if="auth.isAuthenticated">
-        <router-link to="/courses" class="nav-link" :class="{ active: $route.path.startsWith('/courses') }">강의</router-link>
-        <router-link to="/enrollments" class="nav-link" :class="{ active: $route.path === '/enrollments' }">내 학습</router-link>
+        <router-link to="/courses" class="nav-link" :class="{ active: $route.path.startsWith('/courses') }">인수인계 자료</router-link>
+        <!-- 강사(자료 작성자)는 온보딩 대상이 아니므로 노출하지 않는다 -->
+        <router-link
+          v-if="!isInstructor"
+          to="/enrollments"
+          class="nav-link"
+          :class="{ active: $route.path === '/enrollments' }"
+        >내 온보딩</router-link>
       </nav>
 
       <!-- 우측 액션 -->
@@ -31,11 +37,16 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useAuthStore } from '@/store/auth.js'
 import { useRouter } from 'vue-router'
+import { BRAND_NAME } from '@/constants/domain.js'
 
 const auth = useAuthStore()
 const router = useRouter()
+
+// INSTRUCTOR = 인수인계 자료 작성자 (Knowledge Owner)
+const isInstructor = computed(() => auth.user?.role === 'INSTRUCTOR')
 
 function handleLogout() {
   auth.logout()

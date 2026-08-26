@@ -13,7 +13,7 @@
             class="sidebar-item"
             :class="{ active: $route.path === '/courses' }"
           >
-            <span class="si-icon">📚</span> 강의 목록
+            <span class="si-icon">📚</span> 인수인계 자료
           </router-link>
 
           <router-link
@@ -21,11 +21,7 @@
             class="sidebar-item"
             :class="{ active: $route.path === '/courses/new' }"
           >
-            <span class="si-icon">✍️</span> 강의 등록
-          </router-link>
-
-          <router-link to="/mypage" class="sidebar-item">
-            <span class="si-icon">⭐</span> 마이페이지
+            <span class="si-icon">✍️</span> 자료 등록
           </router-link>
         </div>
 
@@ -44,33 +40,35 @@
       <main class="main-content">
         <div class="content-header">
           <div>
-            <h1 class="page-title">강의 등록</h1>
-            <p class="page-subtitle">강사 계정으로 새로운 강의를 등록합니다.</p>
+            <h1 class="page-title">인수인계 자료 등록</h1>
+            <p class="page-subtitle">
+              업무 매뉴얼, 사내 규정, 인수인계 문서, 기업 철학 자료 등을 등록합니다.
+            </p>
           </div>
         </div>
 
         <div class="form-card">
           <form class="course-form" @submit.prevent="handleSubmit">
             <div class="form-group">
-              <label class="form-label" for="title">강의명</label>
+              <label class="form-label" for="title">자료 제목</label>
               <input
                 id="title"
                 v-model.trim="form.title"
                 type="text"
                 class="form-input"
-                placeholder="예: Cloud Native App기반 Web Service 개발"
+                placeholder="예: 결제 모듈 인수인계 문서"
                 maxlength="100"
               />
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="description">강의 설명</label>
+              <label class="form-label" for="description">자료 설명</label>
               <textarea
                 id="description"
                 v-model.trim="form.description"
                 class="form-textarea"
                 rows="6"
-                placeholder="강의 소개, 학습 목표, 대상 등을 입력해 주세요."
+                placeholder="자료 개요, 다루는 업무 범위, 대상 직무 등을 입력해 주세요."
               ></textarea>
             </div>
 
@@ -89,6 +87,14 @@
                 </select>
               </div>
 
+              <!--
+                TODO(frontend): 매핑표상 '결제'는 '신입사원의 필요 인수인계 자료 신청'으로
+                바뀌므로 사내 인수인계 자료에 금액 개념은 없는 것이 맞다.
+                다만 백엔드 CourseDto.CreateRequest 의 price 가 @NotNull @PositiveOrZero 라
+                필드를 빼면 등록이 400 으로 실패한다. 로직은 그대로 두었으니
+                백엔드에서 price 를 optional 로 바꾸거나 제거한 뒤 이 블록도 함께 삭제할 것.
+                (임시로 숨기려면 여기서 form.price = 0 을 고정 전송하면 된다)
+              -->
               <div class="form-group">
                 <label class="form-label" for="price">가격</label>
                 <input
@@ -122,7 +128,7 @@
 
               <button type="submit" class="btn btn-primary" :disabled="submitting">
                 <span v-if="submitting">등록 중...</span>
-                <span v-else>강의 등록</span>
+                <span v-else>자료 등록</span>
               </button>
             </div>
           </form>
@@ -138,6 +144,7 @@ import { useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import { courseApi } from '@/api/course.js'
 import { useAuthStore } from '@/store/auth.js'
+import { CATEGORY_OPTIONS } from '@/constants/domain.js'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -154,12 +161,8 @@ const validationError = ref('')
 const submitError = ref('')
 const submitSuccess = ref('')
 
-const categoryOptions = [
-  { label: '백엔드', value: 'BACKEND' },
-  { label: '프론트엔드', value: 'FRONTEND' },
-  { label: 'DevOps', value: 'DEVOPS' },
-  { label: 'AI / 데이터', value: 'DATA_SCIENCE' }
-]
+// 업무/문서 카테고리 (개발, 기획, 인사, 재무, 사내규정, 기업문화)
+const categoryOptions = CATEGORY_OPTIONS
 
 function handleLogout() {
   auth.logout()
@@ -170,17 +173,17 @@ function validateForm() {
   validationError.value = ''
 
   if (!auth.user || auth.user.role !== 'INSTRUCTOR') {
-    validationError.value = '강사 계정만 강의를 등록할 수 있습니다.'
+    validationError.value = '자료 작성자 계정만 인수인계 자료를 등록할 수 있습니다.'
     return false
   }
 
   if (!form.title) {
-    validationError.value = '강의명을 입력해 주세요.'
+    validationError.value = '자료 제목을 입력해 주세요.'
     return false
   }
 
   if (!form.description) {
-    validationError.value = '강의 설명을 입력해 주세요.'
+    validationError.value = '자료 설명을 입력해 주세요.'
     return false
   }
 
@@ -222,7 +225,7 @@ async function handleSubmit() {
     const res = await courseApi.create(payload)
     console.log('[CourseCreate] create response =', res.data)
 
-    submitSuccess.value = '강의가 성공적으로 등록되었습니다.'
+    submitSuccess.value = '인수인계 자료가 성공적으로 등록되었습니다.'
 
     const createdCourseId =
       res.data?.data?.id ??
@@ -241,7 +244,7 @@ async function handleSubmit() {
     console.error('[CourseCreate] create failed:', error)
     submitError.value =
       error.response?.data?.message ||
-      '강의 등록에 실패했습니다.'
+      '인수인계 자료 등록에 실패했습니다.'
   } finally {
     submitting.value = false
   }

@@ -6,43 +6,54 @@
     <section class="hero">
       <div class="hero-inner">
         <div class="hero-content fade-in-up">
-          <span class="hero-badge">MSA 기반 교육 플랫폼</span>
-          <h1 class="hero-title">배움을 더 스마트하게,<br>커리어를 더 빠르게</h1>
-          <p class="hero-desc">개발, 디자인, 비즈니스 분야의 전문가 강의를 수강하고 실력을 키워보세요.</p>
+          <span class="hero-badge">MSA 기반 사내 인수인계 · 온보딩 플랫폼</span>
+          <h1 class="hero-title">흩어진 업무 지식을<br>신입사원의 첫 주에 연결합니다</h1>
+          <p class="hero-desc">
+            사내 위키, 업무 매뉴얼, 인수인계 문서, 기업 철학·규정을 한곳에 모으고
+            AI가 직무에 맞는 온보딩 로드맵을 추천합니다.
+          </p>
           <div class="hero-actions">
-            <router-link to="/login" class="btn btn-primary btn-lg">무료로 시작하기</router-link>
-            <router-link to="/courses" class="btn btn-outline btn-lg">강의 둘러보기</router-link>
+            <router-link to="/login" class="btn btn-primary btn-lg">사내 계정으로 시작하기</router-link>
+            <router-link to="/courses" class="btn btn-outline btn-lg">인수인계 자료 둘러보기</router-link>
           </div>
           <div class="hero-stats">
-            <div class="stat"><span class="stat-num">1,200+</span><span class="stat-label">강의</span></div>
-            <div class="stat"><span class="stat-num">340+</span><span class="stat-label">강사</span></div>
-            <div class="stat"><span class="stat-num">28,000+</span><span class="stat-label">수강생</span></div>
+            <!--
+              TODO(frontend): 아래 수치는 아직 API 미연동 상태의 예시 값이다.
+              통계 집계 엔드포인트가 준비되면 실제 값으로 교체할 것.
+            -->
+            <div class="stat"><span class="stat-num">1,200+</span><span class="stat-label">인수인계 자료</span></div>
+            <div class="stat"><span class="stat-num">340+</span><span class="stat-label">자료 작성자</span></div>
+            <div class="stat"><span class="stat-num">28,000+</span><span class="stat-label">온보딩 참여자</span></div>
           </div>
         </div>
         <div class="hero-visual fade-in">
-          <img src="@/assets/images/logo/main_logo.png" alt="LearnNexus" class="hero-logo" />
+          <img src="@/assets/images/logo/main_logo.png" :alt="BRAND_NAME" class="hero-logo" />
         </div>
       </div>
     </section>
 
-    <!-- 인기 강의 -->
+    <!-- 많이 찾는 자료 -->
     <section class="popular-section">
       <div class="section-inner">
         <div class="section-header">
-          <h2 class="section-title">인기 강의</h2>
-          <router-link to="/login" class="section-link">전체 보기 →</router-link>
+          <h2 class="section-title">많이 찾는 인수인계 자료</h2>
+          <router-link to="/courses" class="section-link">전체 보기 →</router-link>
         </div>
         <div class="course-grid">
-          <div v-for="course in featuredCourses" :key="course.id" class="course-card-landing">
-            <div class="card-thumb" :class="course.thumbBg">
-              <img :src="course.thumbSrc" :alt="course.title" class="thumb-img" />
+          <!--
+            TODO(frontend): 랜딩은 비로그인 화면이라 아직 예시 데이터를 쓴다.
+            비인증으로도 조회 가능한 공개 자료 목록 API가 생기면 courseApi 로 교체할 것.
+          -->
+          <div v-for="doc in featuredDocs" :key="doc.id" class="course-card-landing">
+            <div class="card-thumb" :class="doc.style.bg">
+              <span class="thumb-icon">{{ doc.style.icon }}</span>
             </div>
             <div class="card-body">
-              <span class="badge" :class="course.badgeClass">{{ course.category }}</span>
-              <h3 class="card-title">{{ course.title }}</h3>
+              <span class="badge" :class="doc.style.badge">{{ doc.style.label }}</span>
+              <h3 class="card-title">{{ doc.title }}</h3>
               <div class="card-meta">
-                <span class="instructor">{{ course.instructor }}</span>
-                <span class="price">{{ course.price }}</span>
+                <span class="owner">{{ doc.owner }}</span>
+                <span class="dept">{{ doc.dept }}</span>
               </div>
             </div>
           </div>
@@ -53,7 +64,7 @@
     <!-- 특징 섹션 -->
     <section class="features-section">
       <div class="section-inner">
-        <h2 class="section-title center">왜 LearnNexus인가요?</h2>
+        <h2 class="section-title center">왜 {{ BRAND_NAME }}인가요?</h2>
         <div class="features-grid">
           <div v-for="f in features" :key="f.title" class="feature-card">
             <div class="feature-icon">{{ f.icon }}</div>
@@ -67,9 +78,9 @@
     <!-- CTA -->
     <section class="cta-section">
       <div class="cta-inner">
-        <h2>지금 바로 시작하세요</h2>
-        <p>수천 명의 개발자들이 LearnNexus와 함께 성장하고 있습니다.</p>
-        <router-link to="/login" class="btn btn-primary btn-lg">무료로 시작하기</router-link>
+        <h2>첫 출근, 헤매지 않도록</h2>
+        <p>신입사원이 스스로 답을 찾는 온보딩을 {{ BRAND_NAME }}에서 시작하세요.</p>
+        <router-link to="/login" class="btn btn-primary btn-lg">사내 계정으로 시작하기</router-link>
       </div>
     </section>
 
@@ -77,10 +88,10 @@
     <footer class="footer">
       <div class="footer-inner">
         <div class="footer-logo">
-          <img src="@/assets/images/logo/main_logo.png" alt="LearnNexus" />
-          <span>LearnNexus</span>
+          <img src="@/assets/images/logo/main_logo.png" :alt="BRAND_NAME" />
+          <span>{{ BRAND_NAME }}</span>
         </div>
-        <p class="footer-copy">© 2026 LearnNexus. All rights reserved.</p>
+        <p class="footer-copy">© {{ currentYear }} {{ BRAND_NAME }}. All rights reserved.</p>
       </div>
     </footer>
   </div>
@@ -88,28 +99,25 @@
 
 <script setup>
 import AppHeader from '@/components/AppHeader.vue'
+import { BRAND_NAME, categoryStyle } from '@/constants/domain.js'
 
-import springImg   from '@/assets/images/courses/spring_boot.png'
-import vueImg      from '@/assets/images/courses/vue_js.png'
-import k8sImg      from '@/assets/images/courses/kubernetes.png'
-import dockerImg   from '@/assets/images/courses/docker.png'
-import pythonImg   from '@/assets/images/courses/python.png'
-import genaiImg    from '@/assets/images/courses/generative_ai.png'
+const currentYear = new Date().getFullYear()
 
-const featuredCourses = [
-  { id:1, title:'Spring Boot MSA 완성', category:'백엔드',    instructor:'김강사', price:'₩89,000', thumbSrc: springImg, thumbBg:'thumb-teal',   badgeClass:'badge-teal'   },
-  { id:2, title:'Vue 3 실전 프로젝트',  category:'프론트엔드', instructor:'이강사', price:'₩69,000', thumbSrc: vueImg,    thumbBg:'thumb-teal',   badgeClass:'badge-teal'   },
-  { id:3, title:'Kubernetes 운영 가이드',category:'DevOps',   instructor:'박강사', price:'₩99,000', thumbSrc: k8sImg,    thumbBg:'thumb-blue',   badgeClass:'badge-blue'   },
-  { id:4, title:'Docker 컨테이너 실전', category:'DevOps',    instructor:'정강사', price:'₩79,000', thumbSrc: dockerImg, thumbBg:'thumb-blue',   badgeClass:'badge-blue'   },
-  { id:5, title:'Python 데이터 분석',   category:'데이터',    instructor:'최강사', price:'₩59,000', thumbSrc: pythonImg, thumbBg:'thumb-purple', badgeClass:'badge-purple' },
-  { id:6, title:'Generative AI 실전',   category:'AI',        instructor:'한강사', price:'₩75,000', thumbSrc: genaiImg,  thumbBg:'thumb-pink',   badgeClass:'badge-pink'   },
+// 예시 데이터 (API 미연동) - 위 TODO 참고
+const featuredDocs = [
+  { id: 1, title: '결제 모듈 인수인계 문서',        owner: '김서연 책임', dept: '플랫폼개발팀', style: categoryStyle('개발') },
+  { id: 2, title: '신규 서비스 기획 프로세스 가이드', owner: '이준호 선임', dept: '서비스기획팀', style: categoryStyle('기획') },
+  { id: 3, title: '신입사원 온보딩 체크리스트',      owner: '박민지 매니저', dept: '인사팀',     style: categoryStyle('인사') },
+  { id: 4, title: '비용 처리 및 정산 매뉴얼',        owner: '정우성 책임', dept: '재무팀',      style: categoryStyle('재무') },
+  { id: 5, title: '정보보안 준수 규정',              owner: '최다은 선임', dept: '보안팀',      style: categoryStyle('사내규정') },
+  { id: 6, title: '우리 회사의 일하는 방식',          owner: '한지훈 팀장', dept: '조직문화팀',  style: categoryStyle('기업문화') },
 ]
 
 const features = [
-  { icon:'🚀', title:'실무 중심 커리큘럼', desc:'현업 전문가가 직접 설계한 실무 중심 강의로 빠르게 성장하세요.' },
-  { icon:'🎯', title:'맞춤 강의 추천', desc:'AI 기반 추천 시스템이 수강 이력을 분석해 딱 맞는 강의를 추천합니다.' },
-  { icon:'💳', title:'간편한 수강 신청', desc:'원클릭 결제와 즉시 수강으로 학습을 바로 시작하세요.' },
-  { icon:'📱', title:'언제 어디서나', desc:'PC, 태블릿, 모바일 어디서든 끊김 없이 학습하세요.' },
+  { icon: '📚', title: '흩어진 지식의 단일 창구', desc: '사내 위키, 업무 매뉴얼, 인수인계 문서를 한곳에서 검색하고 조회합니다.' },
+  { icon: '🎯', title: 'AI 맞춤 온보딩 로드맵', desc: '직무·부서·학습 이력을 분석해 지금 읽어야 할 자료와 미션 순서를 추천합니다.' },
+  { icon: '🤝', title: '물어볼 선배 추천', desc: '같은 커리큘럼을 거친 선배와 자료 작성자를 연결해 드립니다.' },
+  { icon: '📈', title: '온보딩 진행 현황', desc: '자료별 열람 인원과 온보딩 참여 현황을 확인할 수 있습니다.' },
 ]
 </script>
 
@@ -221,14 +229,16 @@ const features = [
 }
 .thumb-teal   { background: #E1F5EE; }
 .thumb-blue   { background: #E6F1FB; }
+.thumb-amber  { background: #FAEEDA; }
 .thumb-purple { background: #EEEDFE; }
 .thumb-pink   { background: #FBEAF0; }
-.thumb-img { width: 100%; height: 100%; object-fit: contain; padding: 14px; }
+.thumb-gray   { background: #F1EFE8; }
+.thumb-icon { font-size: 40px; line-height: 1; }
 .card-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
 .card-title { font-size: 14px; font-weight: 600; color: var(--color-text-primary); line-height: 1.4; }
 .card-meta { display: flex; justify-content: space-between; align-items: center; }
-.instructor { font-size: 12px; color: var(--color-text-secondary); }
-.price { font-size: 14px; font-weight: 600; color: var(--color-primary); }
+.owner { font-size: 12px; color: var(--color-text-secondary); }
+.dept { font-size: 12px; font-weight: 500; color: var(--color-primary); }
 
 /* 특징 */
 .features-section { padding: 64px 0; background: var(--color-bg-primary); }
