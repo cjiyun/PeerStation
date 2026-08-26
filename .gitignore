@@ -1,0 +1,116 @@
+# ============================================
+# Docker 이미지 파일 (대용량, 별도 배포)
+# ============================================
+infra-images.tar
+infra-images.tar.gz
+msa-lecture-images.part*
+msa-lecture-images.part000
+msa-lecture-images.part001
+msa-lecture-images.part002
+msa-lecture-images.part003
+msa-lecture-images.tar
+msa-lecture-images.tar.gz
+*.tar
+*.tar.gz
+
+# ============================================
+# IDE / Editor
+# ============================================
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# ============================================
+# OS
+# ============================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ============================================
+# Frontend (Vue.js)
+# ============================================
+vue-frontend/node_modules/
+vue-frontend/dist/
+vue-frontend/.nuxt/
+vue-frontend/.output/
+vue-frontend/.env
+vue-frontend/.env.local
+vue-frontend/.env.*.local
+vue-frontend/npm-debug.log*
+vue-frontend/yarn-debug.log*
+vue-frontend/yarn-error.log*
+vue-frontend/pnpm-debug.log*
+vue-frontend/package-lock.json
+vue-frontend/yarn.lock
+vue-frontend/pnpm-lock.yaml
+
+# ============================================
+# Java / Gradle / Maven
+# ============================================
+**/build/
+**/.gradle/
+**/target/
+**/*.class
+**/*.jar
+**/*.war
+**/*.ear
+**/out/
+**/bin/
+hs_err_pid*
+replay_pid*
+
+# Spring Boot
+**/HELP.md
+
+# ============================================
+# Logs
+# ============================================
+*.log
+logs/
+**/logs/
+excalidraw.log
+
+# ============================================
+# Secrets / Env
+# ============================================
+.env
+.env.local
+.env.*.local
+secrets/
+**/application-local.yml
+**/application-local.properties
+**/application-secret.yml
+
+# ============================================
+# Docker
+# ============================================
+docker-compose.override.yml
+
+# Frontend archive (수업 배포용 zip, 소스 아님)
+vue-frontend/vue-frontend.zip
+
+# ============================================
+# Misc
+# ============================================
+*.swp
+*.swo
+*~
+.cache/
+.tmp/
+temp/
