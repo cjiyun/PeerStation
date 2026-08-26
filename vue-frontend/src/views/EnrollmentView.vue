@@ -7,7 +7,7 @@
           <div class="sidebar-label">메뉴</div>
 
           <router-link to="/courses" class="sidebar-item">
-            <span class="si-icon">📚</span> 강의 목록
+            <span class="si-icon">📚</span> 인수인계 자료
           </router-link>
 
           <router-link
@@ -15,11 +15,7 @@
             to="/enrollments"
             class="sidebar-item active"
           >
-            <span class="si-icon">✅</span> 내 수강 목록
-          </router-link>
-
-          <router-link to="/mypage" class="sidebar-item">
-            <span class="si-icon">⭐</span> 마이페이지
+            <span class="si-icon">✅</span> 내 온보딩 목록
           </router-link>
         </div>
 
@@ -35,7 +31,7 @@
       </aside>
 
       <main class="main-content">
-        <h1 class="page-title">내 수강 목록</h1>
+        <h1 class="page-title">내 온보딩 목록</h1>
 
         <div v-if="loading" class="loading-center">
           <div class="spinner"></div>
@@ -43,16 +39,15 @@
 
         <div v-else-if="enrollments.length" class="enrollment-list fade-in">
           <div v-for="item in enrollments" :key="item.id" class="enrollment-card">
-            <div class="enroll-thumb" :class="getThumbBg(item.course?.category)">
-              <img :src="getThumbSrc(item.course)" :alt="item.course?.title" />
+            <div class="enroll-thumb" :class="cat(item).bg">
+              <span class="thumb-icon">{{ cat(item).icon }}</span>
             </div>
 
             <div class="enroll-info">
-              <span class="badge" :class="getBadge(item.course?.category)">
-                {{ item.course?.category }}
-              </span>
+              <span class="badge" :class="cat(item).badge">{{ cat(item).label }}</span>
               <h3 class="enroll-title">{{ item.course?.title }}</h3>
-              <p class="enroll-instructor">강사: {{ item.course?.instructorName }}</p>
+              <!-- instructorName = 인수인계 자료 작성자 (Knowledge Owner) -->
+              <p class="enroll-instructor">작성자: {{ item.course?.instructorName || '-' }}</p>
             </div>
 
             <div class="enroll-status">
@@ -62,10 +57,11 @@
                   item.status === 'ACTIVE' ? 'status-active' : 'status-pending'
                 ]"
               >
-                {{ item.status === 'ACTIVE' ? '수강 중' : '대기 중' }}
+                <!-- ACTIVE = 온보딩 과정 승인 완료 -> 학습 권한 활성화 -->
+                {{ item.status === 'ACTIVE' ? '학습 중' : '승인 대기' }}
               </span>
               <router-link :to="`/courses/${item.courseId}`" class="btn btn-ghost btn-sm">
-                강의 보기
+                자료 보기
               </router-link>
             </div>
           </div>
@@ -73,9 +69,9 @@
 
         <div v-else class="empty-state">
           <p class="empty-icon">📭</p>
-          <p>수강 중인 강의가 없습니다.</p>
+          <p>신청한 온보딩 자료가 없습니다.</p>
           <router-link to="/courses" class="btn btn-primary" style="margin-top:16px;">
-            강의 둘러보기
+            인수인계 자료 둘러보기
           </router-link>
         </div>
       </main>
@@ -89,6 +85,7 @@ import { useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import { enrollmentApi } from '@/api/enrollment.js'
 import { useAuthStore } from '@/store/auth.js'
+import { resolveCategory } from '@/constants/domain.js'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -98,30 +95,9 @@ const loading = ref(true)
 
 const isInstructor = computed(() => auth.user?.role === 'INSTRUCTOR')
 
-const categoryConfig = {
-  '백엔드': { bg: 'thumb-teal', badge: 'badge-teal', thumb: 'spring_boot' },
-  '프론트엔드': { bg: 'thumb-teal', badge: 'badge-teal', thumb: 'vue_js' },
-  'DevOps': { bg: 'thumb-blue', badge: 'badge-blue', thumb: 'kubernetes' },
-  '데이터': { bg: 'thumb-purple', badge: 'badge-purple', thumb: 'python' },
-  'AI': { bg: 'thumb-pink', badge: 'badge-pink', thumb: 'generative_ai' },
-}
-
-function getThumbBg(cat) {
-  return categoryConfig[cat]?.bg || 'thumb-gray'
-}
-
-function getBadge(cat) {
-  return categoryConfig[cat]?.badge || 'badge-gray'
-}
-
-function getThumbSrc(course) {
-  const key = course?.thumbnail || categoryConfig[course?.category]?.thumb
-  if (!key) return ''
-  try {
-    return new URL(`../assets/images/courses/${key}.png`, import.meta.url).href
-  } catch {
-    return ''
-  }
+// enrollment 응답의 course.category 는 enum 원본이므로 공통 헬퍼로 라벨/스타일을 얻는다
+function cat(item) {
+  return resolveCategory(item?.course?.category)
 }
 
 function handleLogout() {
@@ -132,7 +108,7 @@ function handleLogout() {
 onMounted(async () => {
   // 강사는 이 페이지 접근 불가 → 마이페이지로 이동
   if (isInstructor.value) {
-    console.warn('[EnrollmentView] instructor tried to access /enrollments, redirect to /mypage')
+    console.warn('[EnrollmentView] 자료 작성자는 온보딩 목록 대상이 아니므로 마이페이지로 이동')
     router.replace('/mypage')
     return
   }
@@ -269,11 +245,9 @@ onMounted(async () => {
   overflow: hidden;
 }
 
-.enroll-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 8px;
+.enroll-thumb .thumb-icon {
+  font-size: 32px;
+  line-height: 1;
 }
 
 .thumb-teal {
@@ -290,6 +264,10 @@ onMounted(async () => {
 
 .thumb-pink {
   background: #FBEAF0;
+}
+
+.thumb-amber {
+  background: #FAEEDA;
 }
 
 .thumb-gray {

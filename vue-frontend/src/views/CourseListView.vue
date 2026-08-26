@@ -12,22 +12,24 @@
             class="sidebar-item"
             :class="{ active: $route.path === '/courses' }"
           >
-            <span class="si-icon">📚</span> 강의 목록
+            <span class="si-icon">📚</span> 인수인계 자료
           </router-link>
 
+          <!-- 자료 작성자(강사)는 온보딩 대상이 아니므로 숨김 -->
           <router-link
             v-if="!isInstructor"
             to="/enrollments"
             class="sidebar-item"
           >
-            <span class="si-icon">✅</span> 내 수강 목록
+            <span class="si-icon">✅</span> 내 온보딩 목록
           </router-link>
 
           <router-link
-            to="/mypage"
+            v-if="isInstructor"
+            to="/courses/new"
             class="sidebar-item"
           >
-            <span class="si-icon">⭐</span> 마이페이지
+            <span class="si-icon">✍️</span> 자료 등록
           </router-link>
         </div>
 
@@ -46,9 +48,12 @@
       <main class="main-content">
         <div class="content-header">
           <div>
-            <h1 class="page-title">강의 목록</h1>
+            <h1 class="page-title">인수인계 자료</h1>
             <p class="page-subtitle" v-if="isInstructor">
-              강사 계정으로 등록된 강의를 확인하고 새 강의를 추가할 수 있습니다.
+              내가 등록한 자료를 확인하고 새 인수인계 자료를 추가할 수 있습니다.
+            </p>
+            <p class="page-subtitle" v-else>
+              직무에 필요한 업무 매뉴얼과 사내 지식을 검색하고 조회하세요.
             </p>
           </div>
 
@@ -57,11 +62,22 @@
             to="/courses/new"
             class="btn btn-primary create-course-btn"
           >
-            강의 등록
+            자료 등록
           </router-link>
         </div>
 
-        <!-- 필터 -->
+        <!-- 검색 (제목 · 카테고리 기준) -->
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input
+            v-model.trim="keyword"
+            type="search"
+            class="search-input"
+            placeholder="자료 제목이나 카테고리로 검색하세요"
+          />
+        </div>
+
+        <!-- 카테고리 필터 -->
         <div class="filter-bar">
           <button
             v-for="cat in categories"
@@ -85,7 +101,7 @@
           </div>
         </div>
 
-        <!-- 강의 그리드 -->
+        <!-- 자료 그리드 -->
         <div v-else-if="filteredCourses.length" class="course-grid fade-in">
           <CourseCard
             v-for="course in filteredCourses"
@@ -96,14 +112,15 @@
 
         <!-- 빈 상태 -->
         <div v-else class="empty-state">
-          <p>해당 카테고리의 강의가 없습니다.</p>
+          <p v-if="keyword">'{{ keyword }}'에 해당하는 인수인계 자료가 없습니다.</p>
+          <p v-else>해당 카테고리의 인수인계 자료가 없습니다.</p>
 
           <router-link
             v-if="isInstructor"
             to="/courses/new"
             class="btn btn-primary empty-action-btn"
           >
-            첫 강의 등록하기
+            첫 자료 등록하기
           </router-link>
         </div>
       </main>
@@ -112,7 +129,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import CourseCard from '@/components/CourseCard.vue'
@@ -123,15 +140,34 @@ const router = useRouter()
 const courseStore = useCourseStore()
 const auth = useAuthStore()
 
-const { categories, loading } = courseStore
+// setup store 의 상태는 구조분해하면 반응성을 잃으므로 computed 로 참조한다.
+const categories = courseStore.categories
+const loading = computed(() => courseStore.loading)
+
+const keyword = ref('')
 
 const selectedCategory = computed(() => courseStore.selectedCategory)
+
+// INSTRUCTOR = 인수인계 자료 작성자 (Knowledge Owner)
 const isInstructor = computed(() => auth.user?.role === 'INSTRUCTOR')
 
 const filteredCourses = computed(() => {
   if (!Array.isArray(courseStore.courses)) return []
-  if (selectedCategory.value === '전체') return courseStore.courses
-  return courseStore.courses.filter(c => c.category === selectedCategory.value)
+
+  let list = courseStore.courses
+
+  if (selectedCategory.value !== '전체') {
+    list = list.filter((c) => c.category === selectedCategory.value)
+  }
+
+  const q = keyword.value.toLowerCase()
+  if (q) {
+    list = list.filter((c) =>
+      `${c.title ?? ''} ${c.category ?? ''}`.toLowerCase().includes(q)
+    )
+  }
+
+  return list
 })
 
 function selectCategory(cat) {
@@ -149,6 +185,33 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  margin-bottom: 16px;
+  background: var(--color-bg-primary);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+.search-bar:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+.search-icon { font-size: 14px; }
+.search-input {
+  flex: 1;
+  padding: 11px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+}
+
 .page-wrapper {
   min-height: 100vh;
   background: var(--color-bg-secondary);
