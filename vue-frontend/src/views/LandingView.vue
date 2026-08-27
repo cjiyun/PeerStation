@@ -32,6 +32,31 @@
       </div>
     </section>
 
+    <!-- AI 맞춤 추천 -->
+    <section class="ai-recommend-section">
+      <div class="section-inner">
+        <div class="section-header">
+          <h2 class="section-title">AI 맞춤 인수인계 자료 추천</h2>
+          <router-link to="/mypage" class="section-link">추천 자료 보기 →</router-link>
+        </div>
+        <div class="recommend-grid">
+          <div v-for="doc in aiRecommendedDocs" :key="doc.id" class="course-card-landing">
+            <div class="card-thumb" :class="doc.style.bg">
+              <span class="thumb-icon">{{ doc.style.icon }}</span>
+            </div>
+            <div class="card-body">
+              <span class="badge" :class="doc.style.badge">{{ doc.style.label }}</span>
+              <h3 class="card-title">{{ doc.title }}</h3>
+              <div class="card-meta">
+                <span class="owner">{{ doc.owner }}</span>
+                <span class="dept">{{ doc.dept }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 많이 찾는 자료 -->
     <section class="popular-section">
       <div class="section-inner">
@@ -98,16 +123,54 @@
 </template>
 
 <script setup>
+import { onMounted, ref } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
-import { BRAND_NAME, categoryStyle } from '@/constants/domain.js'
+import { enrollmentApi } from '@/api/enrollment.js'
+import { useAuthStore } from '@/store/auth.js'
+import { BRAND_NAME, categoryLabel, categoryStyle } from '@/constants/domain.js'
 import { FEATURED_DOCS } from '@/constants/featuredDocs.js'
 
 const currentYear = new Date().getFullYear()
+const auth = useAuthStore()
 
-const featuredDocs = FEATURED_DOCS.map(doc => ({
-  ...doc,
-  style: { label: doc.category, ...categoryStyle(doc.category) }
-}))
+const toDocStyle = (doc) => {
+  const label = categoryLabel(doc.category)
+  return {
+    ...doc,
+    style: { label, ...categoryStyle(label) }
+  }
+}
+
+const featuredDocs = FEATURED_DOCS.map(toDocStyle)
+const aiRecommendedDocs = ref(FEATURED_DOCS.slice(0, 3).map(toDocStyle))
+
+async function loadRecommendedDocs() {
+  const targetUserId = Number(auth.user?.id ?? 1)
+
+  try {
+    if (!auth.accessToken) {
+      aiRecommendedDocs.value = FEATURED_DOCS.slice(0, 3).map(toDocStyle)
+      return
+    }
+
+    const res = await enrollmentApi.getRecommendations(targetUserId)
+    const payload = res.data
+
+    let rawDocs = []
+    if (Array.isArray(payload?.recommendedCourses)) rawDocs = payload.recommendedCourses
+    else if (Array.isArray(payload?.data)) rawDocs = payload.data
+    else if (Array.isArray(payload)) rawDocs = payload
+
+    aiRecommendedDocs.value = (rawDocs.length ? rawDocs : FEATURED_DOCS.slice(0, 3)).map(toDocStyle)
+  } catch (error) {
+    console.warn('[Landing] recommendation API failed, falling back to demo docs:', error)
+    aiRecommendedDocs.value = FEATURED_DOCS.slice(0, 3).map(toDocStyle)
+  }
+}
+
+onMounted(() => {
+  loadRecommendedDocs()
+})
 
 const features = [
   { icon: '📚', title: '흩어진 지식의 단일 창구', desc: '사내 위키, 업무 매뉴얼, 인수인계 문서를 한곳에서 검색하고 조회합니다.' },
@@ -187,7 +250,8 @@ const features = [
 }
 
 /* 강의 섹션 */
-.popular-section { padding: 64px 0; }
+.ai-recommend-section { padding: 64px 0 24px; }
+.popular-section { padding: 24px 0 64px; }
 .section-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 .section-header {
   display: flex;
@@ -200,6 +264,7 @@ const features = [
 .section-link { font-size: 14px; color: var(--color-primary); font-weight: 500; }
 .section-link:hover { text-decoration: underline; }
 
+.recommend-grid,
 .course-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
