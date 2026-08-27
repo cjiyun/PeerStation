@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authApi } from '@/api/auth.js'
+import router from '@/router/index.js'
 
 const AUTH_SERVER_URL = import.meta.env.VITE_AUTH_SERVER_URL || 'http://localhost:8080'
 
@@ -39,15 +40,21 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  function logout(redirect = true) {
+  async function logout(redirect = true) {
     accessToken.value = null
     user.value = null
     sessionStorage.removeItem('access_token')
     sessionStorage.removeItem('user')
 
-    if (redirect) {
-      window.location.href = '/login'
+    if (!redirect) return
+
+    try {
+      await fetch('/logout', { credentials: 'include' })
+    } catch (error) {
+      console.warn('[AuthStore] 인증 서버 로그아웃 실패:', error)
     }
+
+    router.replace('/login')
   }
 
   // OAuth2 Authorization Code Flow

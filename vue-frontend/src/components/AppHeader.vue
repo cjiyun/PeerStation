@@ -39,18 +39,15 @@
 <script setup>
 import { computed } from 'vue'
 import { useAuthStore } from '@/store/auth.js'
-import { useRouter } from 'vue-router'
 import { BRAND_NAME } from '@/constants/domain.js'
 
 const auth = useAuthStore()
-const router = useRouter()
 
 // INSTRUCTOR = 인수인계 자료 작성자 (Knowledge Owner)
 const isInstructor = computed(() => auth.user?.role === 'INSTRUCTOR')
 
 function handleLogout() {
   auth.logout()
-  router.push('/')
 }
 </script>
 
