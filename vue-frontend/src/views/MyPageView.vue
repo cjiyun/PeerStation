@@ -439,7 +439,6 @@ onMounted(async () => {
   align-items: center;
   gap: 20px;
   background: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 28px;
   box-shadow: var(--shadow-sm);
@@ -486,8 +485,8 @@ onMounted(async () => {
 }
 
 .badge-blue {
-  background: #e8f1ff;
-  color: #2563eb;
+  background: var(--color-secondary-light);
+  color: var(--color-secondary);
 }
 
 .badge-amber {
@@ -576,7 +575,6 @@ onMounted(async () => {
 
 .summary-card {
   background: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 18px 20px;
   box-shadow: var(--shadow-sm);
@@ -601,7 +599,6 @@ onMounted(async () => {
 
 .instructor-course-card {
   background: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 22px;
   box-shadow: var(--shadow-sm);

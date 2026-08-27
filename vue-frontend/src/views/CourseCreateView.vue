@@ -349,7 +349,6 @@ async function handleSubmit() {
 
 .form-card {
   background: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 24px;
   box-shadow: var(--shadow-sm);
@@ -399,7 +398,7 @@ async function handleSubmit() {
 .form-textarea:focus,
 .form-select:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 0 0 3px rgba(234, 0, 44, 0.08);
 }
 
 .form-textarea {

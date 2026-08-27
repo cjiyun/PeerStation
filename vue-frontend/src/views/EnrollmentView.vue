@@ -224,7 +224,6 @@ onMounted(async () => {
   align-items: center;
   gap: 16px;
   background: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 16px;
   transition: var(--transition);
@@ -255,7 +254,7 @@ onMounted(async () => {
 }
 
 .thumb-blue {
-  background: #E6F1FB;
+  background: var(--color-secondary-light);
 }
 
 .thumb-purple {
