@@ -52,6 +52,34 @@
           </div>
         </div>
 
+        <section v-if="!isInstructor" class="progress-section">
+          <div class="section-head">
+            <h3 class="section-title">나의 온보딩 진행률</h3>
+            <span class="section-subtitle">결제가 완료되어 학습이 활성화된 자료를 기준으로 계산합니다.</span>
+          </div>
+
+          <div v-if="progressLoading" class="progress-panel progress-loading">
+            진행률을 불러오는 중입니다.
+          </div>
+
+          <div v-else-if="onboardingProgress.length" class="progress-panel">
+            <div v-for="item in onboardingProgress" :key="item.category" class="progress-row">
+              <div class="progress-meta">
+                <strong>{{ item.category }}</strong>
+                <span>{{ item.completed }} / {{ item.total }}개 완료</span>
+              </div>
+              <div class="progress-value">
+                <div class="progress-track">
+                  <span :style="{ width: `${item.rate}%` }"></span>
+                </div>
+                <b>{{ item.rate }}%</b>
+              </div>
+            </div>
+          </div>
+
+          <p v-else class="progress-panel empty-text">신청한 온보딩 자료가 없습니다.</p>
+        </section>
+
         <!-- 학생 화면 -->
         <section v-if="!isInstructor" class="recommend-section">
           <h3 class="section-title">AI 맞춤 인수인계 자료 추천</h3>
@@ -195,6 +223,8 @@ import { useAuthStore } from '@/store/auth.js'
 import { enrollmentApi } from '@/api/enrollment.js'
 import { courseApi } from '@/api/course.js'
 import { categoryLabel } from '@/constants/domain.js'
+import { FEATURED_DOCS } from '@/constants/featuredDocs.js'
+import { getMockEnrollmentIds } from '@/utils/mockEnrollment.js'
 
 const auth = useAuthStore()
 
@@ -206,6 +236,8 @@ const recommendations = ref([])
 const recommendLoading = ref(true)
 const recommendError = ref('')
 const recommendMessage = ref('')
+const onboardingProgress = ref([])
+const progressLoading = ref(true)
 
 /* 자료 작성자(INSTRUCTOR)용 */
 const myCourses = ref([])
@@ -241,6 +273,55 @@ function getCourseInstructorId(course) {
     course.teacher_id ??
     null
   )
+}
+
+async function loadOnboardingProgress() {
+  try {
+    const [enrollmentRes, courseRes] = await Promise.all([
+      enrollmentApi.getMyEnrollments(),
+      courseApi.getCourses()
+    ])
+    const enrollments = Array.isArray(enrollmentRes.data?.data)
+      ? enrollmentRes.data.data
+      : Array.isArray(enrollmentRes.data) ? enrollmentRes.data : []
+    const courses = Array.isArray(courseRes.data?.data)
+      ? courseRes.data.data
+      : Array.isArray(courseRes.data) ? courseRes.data : []
+    const mockEnrollments = getMockEnrollmentIds(auth.user?.id)
+      .map(id => FEATURED_DOCS.find(doc => doc.id === id))
+      .filter(Boolean)
+      .map(doc => ({ courseId: doc.id, status: 'ACTIVE', course: doc }))
+    const allEnrollments = [...enrollments, ...mockEnrollments]
+    const categories = [...new Set(
+      allEnrollments
+        .map(item => item.course?.category)
+        .filter(Boolean)
+        .map(categoryLabel)
+    )]
+
+    const allCourses = [...courses, ...FEATURED_DOCS]
+
+    onboardingProgress.value = categories.map(category => {
+      const total = allCourses.filter(course => categoryLabel(course.category) === category).length
+      const completed = new Set(
+        allEnrollments
+          .filter(item => item.status === 'ACTIVE' && categoryLabel(item.course?.category) === category)
+          .map(item => item.courseId ?? item.course?.id)
+      ).size
+
+      return {
+        category,
+        completed,
+        total,
+        rate: total ? Math.min(100, Math.round(completed / total * 100)) : 0
+      }
+    })
+  } catch (error) {
+    console.error('[MyPage] failed to load onboarding progress:', error)
+    onboardingProgress.value = []
+  } finally {
+    progressLoading.value = false
+  }
 }
 
 async function loadStudentRecommendations() {
@@ -346,10 +427,11 @@ async function loadInstructorCourses() {
 onMounted(async () => {
   if (isInstructor.value) {
     recommendLoading.value = false
+    progressLoading.value = false
     await loadInstructorCourses()
   } else {
     instructorLoading.value = false
-    await loadStudentRecommendations()
+    await Promise.all([loadOnboardingProgress(), loadStudentRecommendations()])
   }
 })
 </script>
@@ -504,13 +586,72 @@ onMounted(async () => {
 }
 
 .section-subtitle {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-muted);
+}
+
+.progress-section {
+  margin-bottom: 28px;
+}
+
+.progress-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background: var(--color-bg-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.progress-loading {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.progress-meta,
+.progress-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.progress-meta {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.progress-meta span {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-bg-tertiary);
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+}
+
+.progress-value b {
+  min-width: 38px;
+  color: var(--color-primary);
+  font-size: 12px;
+  text-align: right;
 }
 
 .recommend-message {
   margin-bottom: 14px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary);
 }
 
