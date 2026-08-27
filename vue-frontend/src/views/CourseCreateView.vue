@@ -72,41 +72,18 @@
               ></textarea>
             </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="category">카테고리</label>
-                <select id="category" v-model="form.category" class="form-select">
-                  <option disabled value="">카테고리를 선택하세요</option>
-                  <option
-                    v-for="option in categoryOptions"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </option>
-                </select>
-              </div>
-
-              <!--
-                TODO(frontend): 매핑표상 '결제'는 '신입사원의 필요 인수인계 자료 신청'으로
-                바뀌므로 사내 인수인계 자료에 금액 개념은 없는 것이 맞다.
-                다만 백엔드 CourseDto.CreateRequest 의 price 가 @NotNull @PositiveOrZero 라
-                필드를 빼면 등록이 400 으로 실패한다. 로직은 그대로 두었으니
-                백엔드에서 price 를 optional 로 바꾸거나 제거한 뒤 이 블록도 함께 삭제할 것.
-                (임시로 숨기려면 여기서 form.price = 0 을 고정 전송하면 된다)
-              -->
-              <div class="form-group">
-                <label class="form-label" for="price">가격</label>
-                <input
-                  id="price"
-                  v-model.number="form.price"
-                  type="number"
-                  min="0"
-                  step="1000"
-                  class="form-input"
-                  placeholder="예: 50000"
-                />
-              </div>
+            <div class="form-group">
+              <label class="form-label" for="category">카테고리</label>
+              <select id="category" v-model="form.category" class="form-select">
+                <option disabled value="">카테고리를 선택하세요</option>
+                <option
+                  v-for="option in categoryOptions"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
             </div>
 
             <div v-if="validationError" class="error-box">
@@ -152,8 +129,7 @@ const auth = useAuthStore()
 const form = reactive({
   title: '',
   description: '',
-  category: '',
-  price: null
+  category: ''
 })
 
 const submitting = ref(false)
@@ -191,17 +167,6 @@ function validateForm() {
     return false
   }
 
-  if (form.price === null || form.price === undefined || form.price === '') {
-    validationError.value = '가격을 입력해 주세요.'
-    return false
-  }
-
-  const price = Number(form.price)
-  if (Number.isNaN(price) || price < 0) {
-    validationError.value = '가격은 0 이상의 숫자로 입력해 주세요.'
-    return false
-  }
-
   return true
 }
 
@@ -218,7 +183,8 @@ async function handleSubmit() {
       title: form.title,
       description: form.description,
       category: form.category,
-      price: Number(form.price)
+      // 백엔드 CreateRequest의 필수 필드가 제거될 때 함께 삭제한다.
+      price: 1000
     }
 
     const res = await courseApi.create(payload)
@@ -359,12 +325,6 @@ async function handleSubmit() {
   gap: 18px;
 }
 
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
 .form-group {
   display: flex;
   flex-direction: column;
@@ -434,8 +394,5 @@ async function handleSubmit() {
     grid-template-columns: 1fr;
   }
 
-  .form-row {
-    grid-template-columns: 1fr;
-  }
 }
 </style>
