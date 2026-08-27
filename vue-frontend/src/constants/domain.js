@@ -29,39 +29,56 @@ export const BRAND_NAME = 'SKALA'
  *   그 작업이 끝나면 아래 value 들을 새 enum 값으로 바꾸면 된다.
  */
 export const CATEGORY_OPTIONS = [
-  { label: '개발',     value: 'BACKEND' },
-  { label: '기획',     value: 'DATA_SCIENCE' },
-  { label: '인사',     value: 'MOBILE' },
-  { label: '재무',     value: 'DATABASE' },
-  { label: '사내규정', value: 'SECURITY' },
-  { label: '기업문화', value: 'OTHER' },
+  { label: '공통 온보딩', value: 'SECURITY' },
+  { label: '신입 온보딩', value: 'OTHER' },
+  { label: '개발팀', value: 'BACKEND' },
+  { label: '영업팀', value: 'DATA_SCIENCE' },
+  { label: '인사팀', value: 'MOBILE' },
+  { label: '프로젝트-X', value: 'DATABASE' },
+  { label: '프로젝트-Y', value: 'FRONTEND' },
+  { label: '프로젝트-Z', value: 'DEVOPS' },
 ]
 
 /**
  * 백엔드 enum → 화면 라벨.
- * FRONTEND / DEVOPS 는 신규 등록에는 쓰이지 않지만 기존 DB 에 남아있는 값이므로
- * '개발'로 함께 묶어 표시한다. (매핑 누락으로 목록에서 사라지는 것을 방지)
+ * 실제 API 값은 유지하고, 화면에 보이는 문자열만 새 온보딩/팀 이름으로 매핑한다.
  */
 export const CATEGORY_LABEL_MAP = {
-  BACKEND: '개발',
-  FRONTEND: '개발',
-  DEVOPS: '개발',
-  DATA_SCIENCE: '기획',
-  MOBILE: '인사',
-  DATABASE: '재무',
-  SECURITY: '사내규정',
-  OTHER: '기업문화',
+  BACKEND: '개발팀',
+  FRONTEND: '프로젝트-Y',
+  DEVOPS: '프로젝트-Z',
+  DATA_SCIENCE: '영업팀',
+  MOBILE: '인사팀',
+  DATABASE: '프로젝트-X',
+  SECURITY: '공통 온보딩',
+  OTHER: '신입 온보딩',
 }
 
 /** 목록 필터 칩 */
 export const CATEGORY_FILTERS = ['전체', ...CATEGORY_OPTIONS.map((o) => o.label)]
 
-/** 라벨별 표시 스타일 (아이콘 + 뱃지 색 + 썸네일 배경) */
+/** 라벨별 표시 스타일 (아이콘 + 뱃지 색 + 썸네일 배경)
+ *
+ * 기존 랜딩 페이지 예시 데이터는 '개발', '기획', '인사', '재무', '사내규정', '기업문화'
+ * 형태의 라벨을 직접 쓰고 있으므로, 과거 모양을 유지하려면 legacy alias도 함께 제공한다.
+ * 새 화면용 라벨은 그대로 유지하면서 기존 하드코드 카드가 깨지지 않게 한다.
+ */
 export const CATEGORY_STYLE = {
-  '개발':     { icon: '💻', badge: 'badge-teal',   bg: 'thumb-teal' },
-  '기획':     { icon: '📋', badge: 'badge-blue',   bg: 'thumb-blue' },
-  '인사':     { icon: '👥', badge: 'badge-purple', bg: 'thumb-purple' },
-  '재무':     { icon: '💰', badge: 'badge-amber',  bg: 'thumb-amber' },
+  // 신규 화면 라벨
+  '공통 온보딩': { icon: '📘', badge: 'badge-pink',   bg: 'thumb-pink' },
+  '신입 온보딩': { icon: '🎯', badge: 'badge-gray',   bg: 'thumb-gray' },
+  '개발팀': { icon: '💻', badge: 'badge-teal',   bg: 'thumb-teal' },
+  '영업팀': { icon: '📈', badge: 'badge-blue',   bg: 'thumb-blue' },
+  '인사팀': { icon: '👥', badge: 'badge-purple', bg: 'thumb-purple' },
+  '프로젝트-X': { icon: '🧩', badge: 'badge-amber',  bg: 'thumb-amber' },
+  '프로젝트-Y': { icon: '🛠️', badge: 'badge-cyan',  bg: 'thumb-blue' },
+  '프로젝트-Z': { icon: '🚀', badge: 'badge-indigo', bg: 'thumb-purple' },
+
+  // legacy alias: 기존 랜딩 예시 카드/하드코드 화면 유지용
+  '개발': { icon: '💻', badge: 'badge-teal',   bg: 'thumb-teal' },
+  '기획': { icon: '📋', badge: 'badge-blue',   bg: 'thumb-blue' },
+  '인사': { icon: '👥', badge: 'badge-purple', bg: 'thumb-purple' },
+  '재무': { icon: '💰', badge: 'badge-amber',  bg: 'thumb-amber' },
   '사내규정': { icon: '📕', badge: 'badge-pink',   bg: 'thumb-pink' },
   '기업문화': { icon: '🏢', badge: 'badge-gray',   bg: 'thumb-gray' },
 }
