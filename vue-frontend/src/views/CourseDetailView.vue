@@ -342,12 +342,12 @@ watch(
 }
 
 .enroll-info-list li {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary);
 }
 
 .error-msg {
-  font-size: 13px;
+  font-size: 14px;
   color: #dc2626;
   padding: 8px 12px;
   background: #fef2f2;

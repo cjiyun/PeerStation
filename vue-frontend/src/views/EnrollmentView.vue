@@ -294,7 +294,7 @@ onMounted(async () => {
 }
 
 .enroll-instructor {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary);
 }
 
@@ -324,7 +324,7 @@ onMounted(async () => {
 
 .btn-sm {
   padding: 7px 14px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .empty-state {

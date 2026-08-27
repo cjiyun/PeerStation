@@ -586,7 +586,7 @@ onMounted(async () => {
 }
 
 .section-subtitle {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
@@ -651,7 +651,7 @@ onMounted(async () => {
 
 .recommend-message {
   margin-bottom: 14px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary);
 }
 
