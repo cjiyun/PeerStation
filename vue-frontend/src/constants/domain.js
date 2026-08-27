@@ -13,7 +13,7 @@
  */
 
 /** 서비스 브랜드명 (한 곳에서만 바꾸면 전 화면에 반영) */
-export const BRAND_NAME = 'SKALA'
+export const BRAND_NAME = 'Peer Station'
 
 /**
  * 자료 등록 폼에서 선택 가능한 카테고리.
