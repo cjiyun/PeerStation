@@ -189,7 +189,6 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import CourseCard from '@/components/CourseCard.vue'
 import { useAuthStore } from '@/store/auth.js'
@@ -197,7 +196,6 @@ import { enrollmentApi } from '@/api/enrollment.js'
 import { courseApi } from '@/api/course.js'
 import { categoryLabel } from '@/constants/domain.js'
 
-const router = useRouter()
 const auth = useAuthStore()
 
 // INSTRUCTOR = 인수인계 자료 작성자 (Knowledge Owner)
@@ -223,7 +221,6 @@ const totalEnrollmentCount = computed(() =>
 
 function handleLogout() {
   auth.logout()
-  router.push('/')
 }
 
 function formatPrice(price) {

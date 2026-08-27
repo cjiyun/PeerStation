@@ -166,7 +166,6 @@ const categoryOptions = CATEGORY_OPTIONS
 
 function handleLogout() {
   auth.logout()
-  router.push('/')
 }
 
 function validateForm() {

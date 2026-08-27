@@ -102,7 +102,6 @@ function cat(item) {
 
 function handleLogout() {
   auth.logout()
-  router.push('/')
 }
 
 onMounted(async () => {
