@@ -5,7 +5,7 @@
 			<div class="login-left">
 				<div class="brand">
 					<img
-						src="@/assets/images/logo/main_logo.png"
+						src="@/assets/images/logo/logo-symbol.png"
 						:alt="BRAND_NAME"
 						class="brand-logo"
 					/>

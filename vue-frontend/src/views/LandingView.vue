@@ -27,7 +27,7 @@
           </div>
         </div>
         <div class="hero-visual fade-in">
-          <img src="@/assets/images/logo/main_logo.png" :alt="BRAND_NAME" class="hero-logo" />
+          <img src="@/assets/images/logo/logo-symbol.png" :alt="BRAND_NAME" class="hero-logo" />
         </div>
       </div>
     </section>
@@ -88,7 +88,7 @@
     <footer class="footer">
       <div class="footer-inner">
         <div class="footer-logo">
-          <img src="@/assets/images/logo/main_logo.png" :alt="BRAND_NAME" />
+          <img src="@/assets/images/logo/logo-symbol.png" :alt="BRAND_NAME" />
           <span>{{ BRAND_NAME }}</span>
         </div>
         <p class="footer-copy">© {{ currentYear }} {{ BRAND_NAME }}. All rights reserved.</p>

@@ -2,9 +2,8 @@
   <header class="app-header">
     <div class="header-inner">
       <!-- 로고 -->
-      <router-link :to="isAdmin ? '/admin' : '/'" class="logo">
-        <img src="@/assets/images/logo/main_logo.png" :alt="BRAND_NAME" class="logo-img" />
-        <span class="logo-text">{{ BRAND_NAME }}</span>
+      <router-link :to="isAdmin ? '/admin' : '/'" class="logo" aria-label="홈">
+        <img src="@/assets/images/logo/header-logo.png" :alt="BRAND_NAME" class="logo-img" />
       </router-link>
 
       <!-- 네비게이션 -->
@@ -75,20 +74,15 @@ function handleLogout() {
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
   flex-shrink: 0;
 }
 .logo-img {
-  width: 36px;
-  height: 36px;
+  width: 144px;
+  height: auto;
   object-fit: contain;
   border-radius: 8px;
-}
-.logo-text {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  letter-spacing: -0.3px;
+  display: block;
 }
 .nav-links {
   display: flex;
