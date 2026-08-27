@@ -54,6 +54,7 @@ export const CATEGORY_LABEL_MAP = {
   OTHER: '신입 온보딩',
 }
 
+/*데이터용 주석*/
 /** 목록 필터 칩 */
 export const CATEGORY_FILTERS = ['전체', ...CATEGORY_OPTIONS.map((o) => o.label)]
 
