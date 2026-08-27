@@ -113,6 +113,7 @@ const displayEnrollmentCount = computed(() => {
 })
 
 const buttonLabel = computed(() => {
+  if (course.value?.mock) return '예시 자료'
   if (isInstructor.value) return '자료 작성자는 신청 불가'
   if (enrollmentStatus.value === 'ACTIVE') return '내 온보딩 목록으로 이동'
   // TODO(frontend): 매핑표상 '결제'는 '자료 신청'이다. 결제 로직 정리 시 아래 두 문구도 함께 확정할 것.
@@ -121,6 +122,7 @@ const buttonLabel = computed(() => {
 })
 
 const buttonDisabled = computed(() => {
+  if (course.value?.mock) return true
   if (enrolling.value) return true
   if (isInstructor.value) return true
   if (enrollmentStatus.value === 'PENDING') return true
@@ -128,6 +130,10 @@ const buttonDisabled = computed(() => {
 })
 
 const helperText = computed(() => {
+  if (course.value?.mock) {
+    return '화면 시연을 위한 예시 자료로 학습 신청은 지원하지 않습니다.'
+  }
+
   if (isInstructor.value) {
     return '자료 작성자 계정은 온보딩 학습을 신청할 수 없습니다.'
   }
@@ -144,7 +150,7 @@ const helperText = computed(() => {
 })
 
 async function loadEnrollmentStatus() {
-  if (!auth.user?.id || !course.value?.id || isInstructor.value) {
+  if (!auth.user?.id || !course.value?.id || course.value.mock || isInstructor.value) {
     enrollmentStatus.value = 'NONE'
     return
   }
@@ -175,6 +181,8 @@ async function loadEnrollmentStatus() {
 
 async function handlePrimaryAction() {
   enrollError.value = ''
+
+  if (course.value?.mock) return
 
   if (!course.value?.id) {
     enrollError.value = '자료 정보가 올바르지 않습니다.'

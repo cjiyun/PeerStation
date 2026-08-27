@@ -134,6 +134,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import CourseCard from '@/components/CourseCard.vue'
 import { useCourseStore } from '@/store/course.js'
 import { useAuthStore } from '@/store/auth.js'
+import { FEATURED_DOCS } from '@/constants/featuredDocs.js'
 
 const courseStore = useCourseStore()
 const auth = useAuthStore()
@@ -149,10 +150,16 @@ const selectedCategory = computed(() => courseStore.selectedCategory)
 // INSTRUCTOR = 인수인계 자료 작성자 (Knowledge Owner)
 const isInstructor = computed(() => auth.user?.role === 'INSTRUCTOR')
 
-const filteredCourses = computed(() => {
-  if (!Array.isArray(courseStore.courses)) return []
+const featuredCourses = FEATURED_DOCS.map(doc => ({
+  ...doc,
+  instructorName: doc.owner,
+  enrollmentCount: 0,
+  mock: true
+}))
 
-  let list = courseStore.courses
+const filteredCourses = computed(() => {
+  const apiCourses = Array.isArray(courseStore.courses) ? courseStore.courses : []
+  let list = [...featuredCourses, ...apiCourses]
 
   if (selectedCategory.value !== '전체') {
     list = list.filter((c) => c.category === selectedCategory.value)

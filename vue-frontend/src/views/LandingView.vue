@@ -100,18 +100,14 @@
 <script setup>
 import AppHeader from '@/components/AppHeader.vue'
 import { BRAND_NAME, categoryStyle } from '@/constants/domain.js'
+import { FEATURED_DOCS } from '@/constants/featuredDocs.js'
 
 const currentYear = new Date().getFullYear()
 
-// 예시 데이터 (API 미연동) - 위 TODO 참고
-const featuredDocs = [
-  { id: 1, title: '결제 모듈 인수인계 문서',        owner: '김서연 책임', dept: '플랫폼개발팀', style: categoryStyle('개발') },
-  { id: 2, title: '신규 서비스 기획 프로세스 가이드', owner: '이준호 선임', dept: '서비스기획팀', style: categoryStyle('기획') },
-  { id: 3, title: '신입사원 온보딩 체크리스트',      owner: '박민지 매니저', dept: '인사팀',     style: categoryStyle('인사') },
-  { id: 4, title: '비용 처리 및 정산 매뉴얼',        owner: '정우성 책임', dept: '재무팀',      style: categoryStyle('재무') },
-  { id: 5, title: '정보보안 준수 규정',              owner: '최다은 선임', dept: '보안팀',      style: categoryStyle('사내규정') },
-  { id: 6, title: '우리 회사의 일하는 방식',          owner: '한지훈 팀장', dept: '조직문화팀',  style: categoryStyle('기업문화') },
-]
+const featuredDocs = FEATURED_DOCS.map(doc => ({
+  ...doc,
+  style: { label: doc.category, ...categoryStyle(doc.category) }
+}))
 
 const features = [
   { icon: '📚', title: '흩어진 지식의 단일 창구', desc: '사내 위키, 업무 매뉴얼, 인수인계 문서를 한곳에서 검색하고 조회합니다.' },
