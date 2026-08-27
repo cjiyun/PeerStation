@@ -1,5 +1,8 @@
 <template>
-  <router-link :to="`/courses/${course.id}`" class="course-card">
+  <router-link
+    :to="`/courses/${course.id}`"
+    class="course-card"
+  >
     <!-- 카테고리 아이콘 -->
     <div class="card-thumb" :class="cat.bg">
       <span class="thumb-icon">{{ cat.icon }}</span>

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { courseApi } from '@/api/course.js'
 import { authApi } from '@/api/auth.js'
 import { CATEGORY_FILTERS, categoryLabel } from '@/constants/domain.js'
+import { FEATURED_DOCS } from '@/constants/featuredDocs.js'
 
 const instructorNames = new Map()
 
@@ -79,6 +80,17 @@ export const useCourseStore = defineStore('course', () => {
     error.value = null
 
     try {
+      const featuredDoc = FEATURED_DOCS.find(doc => doc.id === String(id))
+      if (featuredDoc) {
+        selectedCourse.value = {
+          ...featuredDoc,
+          instructorName: featuredDoc.owner,
+          enrollmentCount: 0,
+          mock: true
+        }
+        return
+      }
+
       const res = await courseApi.getById(id)
       console.log('[CourseStore] fetchCourse response =', res.data)
 

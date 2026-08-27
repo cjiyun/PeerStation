@@ -31,7 +31,7 @@ const routes = [
     meta: { requiresAuth: true, instructorOnly: true }
   },
   {
-    path: '/courses/:id(\\d+)',
+    path: '/courses/:id(\\d+|featured-\\d+)',
     name: 'CourseDetail',
     component: () => import('@/views/CourseDetailView.vue'),
     meta: { requiresAuth: true }
