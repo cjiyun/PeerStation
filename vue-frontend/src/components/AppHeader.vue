@@ -2,13 +2,13 @@
   <header class="app-header">
     <div class="header-inner">
       <!-- 로고 -->
-      <router-link to="/" class="logo">
+      <router-link :to="isAdmin ? '/admin' : '/'" class="logo">
         <img src="@/assets/images/logo/main_logo.png" :alt="BRAND_NAME" class="logo-img" />
         <span class="logo-text">{{ BRAND_NAME }}</span>
       </router-link>
 
       <!-- 네비게이션 -->
-      <nav class="nav-links" v-if="auth.isAuthenticated">
+      <nav class="nav-links" v-if="auth.isAuthenticated && !isAdmin">
         <router-link to="/courses" class="nav-link" :class="{ active: $route.path.startsWith('/courses') }">인수인계 자료</router-link>
         <!-- 강사(자료 작성자)는 온보딩 대상이 아니므로 노출하지 않는다 -->
         <router-link
@@ -18,11 +18,14 @@
           :class="{ active: $route.path === '/enrollments' }"
         >내 온보딩</router-link>
       </nav>
+      <nav class="nav-links" v-else-if="isAdmin">
+        <router-link to="/admin" class="nav-link active">관리자 대시보드</router-link>
+      </nav>
 
       <!-- 우측 액션 -->
       <div class="header-actions">
         <template v-if="auth.isAuthenticated">
-          <router-link to="/mypage" class="user-avatar" :title="auth.user?.name">
+          <router-link :to="isAdmin ? '/admin' : '/mypage'" class="user-avatar" :title="auth.user?.name">
             {{ auth.user?.name?.charAt(0) || '?' }}
           </router-link>
           <button class="btn btn-ghost btn-sm" @click="handleLogout">로그아웃</button>
@@ -45,6 +48,7 @@ const auth = useAuthStore()
 
 // INSTRUCTOR = 인수인계 자료 작성자 (Knowledge Owner)
 const isInstructor = computed(() => auth.user?.role === 'INSTRUCTOR')
+const isAdmin = computed(() => auth.user?.role === 'ADMIN')
 
 function handleLogout() {
   auth.logout()

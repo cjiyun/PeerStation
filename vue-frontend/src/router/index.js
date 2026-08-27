@@ -47,6 +47,12 @@ const routes = [
     name: 'MyPage',
     component: () => import('@/views/MyPageView.vue'),
     meta: { requiresAuth: true }
+  },
+  {
+    path: '/admin',
+    name: 'AdminDashboard',
+    component: () => import('@/views/AdminDashboardView.vue'),
+    meta: { requiresAuth: true, adminOnly: true }
   }
 ]
 
@@ -67,7 +73,15 @@ router.beforeEach((to) => {
   }
 
   if (to.meta.guestOnly && auth.isAuthenticated) {
+    return { name: auth.isAdmin ? 'AdminDashboard' : 'CourseList' }
+  }
+
+  if (to.meta.adminOnly && !auth.isAdmin) {
     return { name: 'CourseList' }
+  }
+
+  if (auth.isAdmin && to.meta.requiresAuth && !to.meta.adminOnly) {
+    return { name: 'AdminDashboard' }
   }
 
   if (to.meta.instructorOnly && auth.user?.role !== 'INSTRUCTOR') {
