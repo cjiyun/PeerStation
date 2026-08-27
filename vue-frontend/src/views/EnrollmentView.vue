@@ -86,6 +86,8 @@ import AppHeader from '@/components/AppHeader.vue'
 import { enrollmentApi } from '@/api/enrollment.js'
 import { useAuthStore } from '@/store/auth.js'
 import { resolveCategory } from '@/constants/domain.js'
+import { FEATURED_DOCS } from '@/constants/featuredDocs.js'
+import { getMockEnrollmentIds } from '@/utils/mockEnrollment.js'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -116,13 +118,20 @@ onMounted(async () => {
     const res = await enrollmentApi.getMyEnrollments()
     console.log('[EnrollmentView] my enrollments response:', res.data)
 
-    if (Array.isArray(res.data?.data)) {
-      enrollments.value = res.data.data
-    } else if (Array.isArray(res.data)) {
-      enrollments.value = res.data
-    } else {
-      enrollments.value = []
-    }
+    const apiEnrollments = Array.isArray(res.data?.data)
+      ? res.data.data
+      : Array.isArray(res.data) ? res.data : []
+    const mockEnrollments = getMockEnrollmentIds(auth.user?.id)
+      .map(id => FEATURED_DOCS.find(doc => doc.id === id))
+      .filter(Boolean)
+      .map(doc => ({
+        id: `mock-enrollment-${doc.id}`,
+        courseId: doc.id,
+        status: 'ACTIVE',
+        course: { ...doc, instructorName: doc.owner }
+      }))
+
+    enrollments.value = [...mockEnrollments, ...apiEnrollments]
   } catch (error) {
     console.error('[EnrollmentView] failed to load enrollments:', error)
     enrollments.value = []
