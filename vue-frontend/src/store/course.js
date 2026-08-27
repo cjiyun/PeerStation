@@ -1,7 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { courseApi } from '@/api/course.js'
+import { authApi } from '@/api/auth.js'
 import { CATEGORY_FILTERS, categoryLabel } from '@/constants/domain.js'
+
+const instructorNames = new Map()
 
 export const useCourseStore = defineStore('course', () => {
   // courses = 인수인계 자료 목록
@@ -28,6 +31,23 @@ export const useCourseStore = defineStore('course', () => {
     }
   }
 
+  async function withInstructorName(course) {
+    const normalized = normalizeCourse(course)
+    if (!normalized?.instructorId || normalized.instructorName) return normalized
+
+    if (!instructorNames.has(normalized.instructorId)) {
+      const request = authApi.getUser(normalized.instructorId)
+        .then(res => res.data?.data?.name ?? res.data?.name ?? null)
+        .catch(() => null)
+      instructorNames.set(normalized.instructorId, request)
+    }
+
+    return {
+      ...normalized,
+      instructorName: await instructorNames.get(normalized.instructorId)
+    }
+  }
+
   async function fetchCourses() {
     loading.value = true
     error.value = null
@@ -42,7 +62,7 @@ export const useCourseStore = defineStore('course', () => {
           ? res.data
           : []
 
-      courses.value = rawCourses.map(normalizeCourse)
+      courses.value = await Promise.all(rawCourses.map(withInstructorName))
 
       console.log('[CourseStore] normalized courses =', courses.value)
     } catch (e) {
@@ -67,7 +87,7 @@ export const useCourseStore = defineStore('course', () => {
           ? res.data.data
           : res.data
 
-      selectedCourse.value = normalizeCourse(rawCourse)
+      selectedCourse.value = await withInstructorName(rawCourse)
 
       console.log('[CourseStore] normalized selectedCourse =', selectedCourse.value)
     } catch (e) {
