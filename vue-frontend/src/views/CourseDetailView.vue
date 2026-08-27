@@ -28,14 +28,6 @@
             </div>
 
             <div class="enroll-body">
-              <!--
-                TODO(frontend): 매핑표상 '결제' → '신입사원의 필요 인수인계 자료 신청' 이라
-                사내 자료에 금액 표시는 사라지는 것이 맞다. 백엔드 Course.price 가
-                @NotNull 이라 로직·필드는 그대로 두었으니, 제거가 확정되면
-                아래 금액 표시와 등록 폼의 가격 입력란을 함께 정리할 것.
-              -->
-              <div class="enroll-price">₩{{ displayPrice }}</div>
-
               <button
                 class="btn btn-primary btn-full"
                 @click="handlePrimaryAction"
@@ -118,11 +110,6 @@ const displayEnrollmentCount = computed(() => {
     0
   )
   return Number.isNaN(value) ? 0 : value.toLocaleString()
-})
-
-const displayPrice = computed(() => {
-  const value = Number(course.value?.price ?? 0)
-  return Number.isNaN(value) ? '0' : value.toLocaleString()
 })
 
 const buttonLabel = computed(() => {
@@ -319,12 +306,6 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.enroll-price {
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--color-primary);
 }
 
 .btn-full {

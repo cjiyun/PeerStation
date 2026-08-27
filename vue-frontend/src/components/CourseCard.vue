@@ -12,14 +12,6 @@
       <div class="card-meta">
         <!-- instructorName = 인수인계 자료 작성자 (Knowledge Owner) -->
         <span class="instructor">작성자 {{ course.instructorName || '-' }}</span>
-
-        <!--
-          TODO(frontend): 매핑표상 '결제'는 '신입사원의 필요 인수인계 자료 신청'으로 바뀐다.
-          즉 이 화면에서 금액 노출은 사라지는 것이 맞다.
-          다만 백엔드 Course.price 가 @NotNull 이라 로직은 그대로 두었으니,
-          제거 여부가 확정되면 아래 한 줄과 등록 폼의 가격 입력란을 함께 정리할 것.
-        -->
-        <span class="price">₩{{ formattedPrice }}</span>
       </div>
       <div class="card-footer">
         <!-- enrollmentCount = 온보딩 참여자 수 -->
@@ -39,11 +31,6 @@ const props = defineProps({
 
 // enum(BACKEND...) 이든 이미 변환된 라벨('개발')이든 모두 처리
 const cat = computed(() => resolveCategory(props.course.category))
-
-const formattedPrice = computed(() => {
-  const value = Number(props.course.price ?? 0)
-  return Number.isNaN(value) ? '0' : value.toLocaleString()
-})
 
 const formattedCount = computed(() => {
   const value = Number(props.course.enrollmentCount ?? 0)
@@ -105,11 +92,6 @@ const formattedCount = computed(() => {
 .instructor {
   font-size: 12px;
   color: var(--color-text-secondary);
-}
-.price {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-primary);
 }
 .card-footer {
   margin-top: 2px;
