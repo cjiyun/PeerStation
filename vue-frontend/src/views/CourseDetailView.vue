@@ -246,7 +246,7 @@ watch(
 }
 
 .detail-hero {
-  background: linear-gradient(135deg, #f0f7ff 0%, #e8f4fd 100%);
+  background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-secondary-light) 100%);
   border-bottom: 1px solid var(--color-border);
   padding: 48px 0;
 }
@@ -308,7 +308,7 @@ watch(
 }
 
 .thumb-teal { background: #E1F5EE; }
-.thumb-blue { background: #E6F1FB; }
+.thumb-blue { background: var(--color-secondary-light); }
 .thumb-amber { background: #FAEEDA; }
 .thumb-purple { background: #EEEDFE; }
 .thumb-pink { background: #FBEAF0; }

@@ -75,7 +75,7 @@ const formattedCount = computed(() => {
   overflow: hidden;
 }
 .thumb-teal   { background: #E1F5EE; }
-.thumb-blue   { background: #E6F1FB; }
+.thumb-blue   { background: var(--color-secondary-light); }
 .thumb-amber  { background: #FAEEDA; }
 .thumb-purple { background: #EEEDFE; }
 .thumb-pink   { background: #FBEAF0; }

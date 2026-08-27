@@ -59,9 +59,8 @@ function handleLogout() {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255,255,255,0.92);
+  background: rgba(255,255,255,0.62);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--color-border);
 }
 .header-inner {
   max-width: 1200px;
