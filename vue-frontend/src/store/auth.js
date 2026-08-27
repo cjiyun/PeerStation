@@ -11,6 +11,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!accessToken.value)
   const isInstructor = computed(() => user.value?.role === 'INSTRUCTOR')
+  const isAdmin = computed(() => user.value?.role === 'ADMIN')
 
   function setToken(token) {
     accessToken.value = token
@@ -20,6 +21,11 @@ export const useAuthStore = defineStore('auth', () => {
   function setUser(userData) {
     user.value = userData
     sessionStorage.setItem('user', JSON.stringify(userData))
+  }
+
+  function loginAsAdmin() {
+    setToken('admin-local-session')
+    setUser({ id: 'admin', name: '관리자', role: 'ADMIN' })
   }
 
   async function fetchUser() {
@@ -88,8 +94,10 @@ export const useAuthStore = defineStore('auth', () => {
     user,
     isAuthenticated,
     isInstructor,
+    isAdmin,
     setToken,
     setUser,
+    loginAsAdmin,
     fetchUser,
     logout,
     redirectToLogin,
