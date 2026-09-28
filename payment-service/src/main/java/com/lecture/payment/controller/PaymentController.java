@@ -2,7 +2,6 @@ package com.lecture.payment.controller;
 
 import com.lecture.payment.dto.PaymentDto;
 import com.lecture.payment.service.PaymentService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
