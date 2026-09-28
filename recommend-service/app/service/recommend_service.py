@@ -42,7 +42,9 @@ class RecommendService:
             courses, active_course_ids
         )
         if not recommended:
-            return self._popular_fallback(user_id, courses, active_course_ids)
+            return self._popular_fallback(
+                user_id, recommendation_data.popularCourses, active_course_ids
+            )
 
         logger.info(
             "[RecommendService] 추천 완료 - userId: %s, categories: %s, count: %s",

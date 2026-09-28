@@ -89,13 +89,29 @@ class RecommendServiceFlowTest(unittest.IsolatedAsyncioTestCase):
             EnrollmentHistoryResponse(userId=7, activeCourseIds=[]),
             RecommendationDataResponse(
                 enrolledCourses=[],
-                candidateCourses=[course(1, CourseCategory.BACKEND, 10)],
+                candidateCourses=[],
+                popularCourses=[course(1, CourseCategory.BACKEND, 10)],
             ),
         ))
 
         response = await service.get_recommendations(7)
 
         self.assertEqual([1], [item.id for item in response.recommendedCourses])
+
+    async def test_no_personalized_candidates_returns_popular_courses(self):
+        service = RecommendService()
+        service._load_inputs = AsyncMock(return_value=(
+            EnrollmentHistoryResponse(userId=7, activeCourseIds=[1]),
+            RecommendationDataResponse(
+                enrolledCourses=[course(1, CourseCategory.BACKEND, 10)],
+                candidateCourses=[],
+                popularCourses=[course(2, CourseCategory.DEVOPS, 20)],
+            ),
+        ))
+
+        response = await service.get_recommendations(7)
+
+        self.assertEqual([2], [item.id for item in response.recommendedCourses])
 
 
 if __name__ == "__main__":

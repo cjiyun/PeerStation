@@ -102,5 +102,6 @@ public class CourseDto {
     public static class RecommendationDataResponse {
         private List<CourseResponse> enrolledCourses;
         private List<CourseResponse> candidateCourses;
+        private List<CourseResponse> popularCourses;
     }
 }

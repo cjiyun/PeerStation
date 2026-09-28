@@ -1,6 +1,7 @@
 package com.lecture.course.repository;
 
 import com.lecture.course.entity.Course;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -21,4 +22,10 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             Course.Status status,
             List<Long> excludeIds
     );
+
+    List<Course> findByStatusOrderByEnrollmentCountDescIdAsc(
+            Course.Status status, Pageable pageable);
+
+    List<Course> findByStatusAndIdNotInOrderByEnrollmentCountDescIdAsc(
+            Course.Status status, List<Long> excludeIds, Pageable pageable);
 }

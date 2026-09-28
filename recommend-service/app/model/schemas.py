@@ -36,6 +36,7 @@ class EnrollmentHistoryResponse(BaseModel):
 class RecommendationDataResponse(BaseModel):
     enrolledCourses: List[CourseResponse]
     candidateCourses: List[CourseResponse]
+    popularCourses: List[CourseResponse]
 
 
 class RecommendResponse(BaseModel):

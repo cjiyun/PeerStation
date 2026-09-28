@@ -4,6 +4,7 @@ import com.lecture.course.dto.CourseDto;
 import com.lecture.course.entity.Course;
 import com.lecture.course.repository.CourseRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -89,13 +90,19 @@ public class CourseService {
                 .distinct()
                 .toList();
         List<Course> candidates = categories.isEmpty()
-                ? courseRepository.findByStatus(Course.Status.ACTIVE)
+                ? List.of()
                 : courseRepository.findByCategoryInAndStatusAndIdNotIn(
                         categories, Course.Status.ACTIVE, enrolledCourseIds);
+        List<Course> popularCourses = enrolledCourseIds.isEmpty()
+                ? courseRepository.findByStatusOrderByEnrollmentCountDescIdAsc(
+                        Course.Status.ACTIVE, PageRequest.of(0, 5))
+                : courseRepository.findByStatusAndIdNotInOrderByEnrollmentCountDescIdAsc(
+                        Course.Status.ACTIVE, enrolledCourseIds, PageRequest.of(0, 5));
 
         return new CourseDto.RecommendationDataResponse(
                 enrolledCourses.stream().map(CourseDto.CourseResponse::from).toList(),
-                candidates.stream().map(CourseDto.CourseResponse::from).toList()
+                candidates.stream().map(CourseDto.CourseResponse::from).toList(),
+                popularCourses.stream().map(CourseDto.CourseResponse::from).toList()
         );
     }
 
