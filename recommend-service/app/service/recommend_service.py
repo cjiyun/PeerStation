@@ -1,6 +1,8 @@
 import logging
+import asyncio
 from collections import Counter
-from typing import List, Optional
+from typing import Dict, List, Set, Tuple
+from fastapi import HTTPException, status
 
 from app.client.course_client import course_client
 from app.client.enrollment_client import enrollment_client
@@ -14,11 +16,10 @@ class RecommendService:
     규칙 기반 강의 추천 서비스
 
     추천 규칙:
-    1. 사용자의 수강 중인 강의 카테고리 분석
-    2. 가장 많이 수강한 카테고리 선택 (최빈 카테고리)
-    3. 해당 카테고리에서 미수강 강의 조회
-    4. 수강생 수 기준 내림차순 정렬하여 반환
-    5. 수강 이력 없으면 전체 강의 중 인기순 반환
+    1. 사용자의 ACTIVE 강의 카테고리별 선호도 집계
+    2. 모든 관심 카테고리의 미수강 강의를 인기순으로 정렬
+    3. 선호 카테고리 순으로 한 개씩 순환 선택해 다양성 확보
+    4. 수강 이력 또는 후보가 없으면 전체 미수강 강의 중 인기순 반환
     """
 
     MAX_RECOMMEND_COUNT = 5  # 최대 추천 강의 수
@@ -26,78 +27,112 @@ class RecommendService:
     async def get_recommendations(self, user_id: int) -> RecommendResponse:
         logger.info(f"[RecommendService] 추천 시작 - userId: {user_id}")
 
-        # 1. 수강 이력 조회
-        history = await enrollment_client.get_enrollment_history(user_id)
-        active_course_ids = history.activeCourseIds
+        history, all_courses = await self._load_inputs(user_id)
+        if history is None or all_courses is None:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="추천에 필요한 데이터를 불러오지 못했습니다",
+            )
+        active_course_ids = set(history.activeCourseIds)
 
-        # 2. 수강 이력 없는 신규 사용자 처리
-        if not active_course_ids:
-            return await self._recommend_for_new_user(user_id)
-
-        # 3. 수강한 강의의 카테고리 분석 → 최빈 카테고리 선택
-        dominant_category = await self._find_dominant_category(active_course_ids)
-        if not dominant_category:
-            return await self._recommend_for_new_user(user_id)
-
-        # 4. 최빈 카테고리 기반 미수강 강의 조회
-        recommended = await course_client.get_recommend_courses(
-            category=dominant_category,
-            exclude_ids=active_course_ids
+        recommended, categories = self._rank_personalized(
+            all_courses, active_course_ids
         )
+        if not recommended:
+            return self._popular_fallback(user_id, all_courses, active_course_ids)
 
-        # 5. 최대 추천 수 제한
-        recommended = recommended[:self.MAX_RECOMMEND_COUNT]
-
-        logger.info(f"[RecommendService] 추천 완료 - userId: {user_id}, "
-                    f"category: {dominant_category}, count: {len(recommended)}")
+        logger.info(
+            "[RecommendService] 추천 완료 - userId: %s, categories: %s, count: %s",
+            user_id,
+            [category.value for category in categories],
+            len(recommended),
+        )
 
         return RecommendResponse(
             userId=user_id,
             recommendedCourses=recommended,
-            basedOnCategory=dominant_category,
-            message=f"{dominant_category.value} 카테고리 기반 추천 강의입니다"
+            basedOnCategory=categories[0],
+            basedOnCategories=categories,
+            message=f"{', '.join(c.value for c in categories)} 카테고리 기반 추천 강의입니다"
         )
 
-    async def _find_dominant_category(
-        self, course_ids: List[int]
-    ) -> Optional[CourseCategory]:
-        """
-        수강한 강의들의 카테고리 분석 → 최빈 카테고리 반환
-        Course Service에서 각 강의 정보를 조회하여 카테고리 집계
-        """
-        all_courses = await course_client.get_all_courses()
-        course_map = {c.id: c for c in all_courses}
+    async def _load_inputs(self, user_id: int):
+        return await asyncio.gather(
+            enrollment_client.get_enrollment_history(user_id),
+            course_client.get_all_courses(),
+        )
 
+    def _rank_personalized(
+        self,
+        all_courses: List[CourseResponse],
+        active_course_ids: Set[int],
+    ) -> Tuple[List[CourseResponse], List[CourseCategory]]:
+        course_map = {c.id: c for c in all_courses}
         categories = [
             course_map[cid].category
-            for cid in course_ids
+            for cid in active_course_ids
             if cid in course_map
         ]
-
         if not categories:
-            return None
+            return [], []
 
-        # Counter로 최빈 카테고리 선택
-        most_common = Counter(categories).most_common(1)
-        return most_common[0][0] if most_common else None
+        counts = Counter(categories)
+        ranked_categories = sorted(
+            counts,
+            key=lambda category: (-counts[category], category.value),
+        )
+        candidates: Dict[CourseCategory, List[CourseResponse]] = {
+            category: sorted(
+                (
+                    course for course in all_courses
+                    if course.status == "ACTIVE"
+                    and course.id not in active_course_ids
+                    and course.category == category
+                ),
+                key=lambda course: (-course.enrollmentCount, course.id),
+            )
+            for category in ranked_categories
+        }
 
-    async def _recommend_for_new_user(self, user_id: int) -> RecommendResponse:
-        """
-        신규 사용자: 수강생 수 기준 전체 인기 강의 추천
-        """
-        logger.info(f"[RecommendService] 신규 사용자 추천 - userId: {user_id}")
+        recommended: List[CourseResponse] = []
+        while len(recommended) < self.MAX_RECOMMEND_COUNT:
+            added = False
+            for category in ranked_categories:
+                if candidates[category]:
+                    recommended.append(candidates[category].pop(0))
+                    added = True
+                    if len(recommended) == self.MAX_RECOMMEND_COUNT:
+                        break
+            if not added:
+                break
 
-        all_courses = await course_client.get_all_courses()
+        used_categories = [
+            category
+            for category in ranked_categories
+            if any(course.category == category for course in recommended)
+        ]
+        return recommended, used_categories
+
+    def _popular_fallback(
+        self,
+        user_id: int,
+        all_courses: List[CourseResponse],
+        exclude_ids: Set[int],
+    ) -> RecommendResponse:
+        logger.info("[RecommendService] 인기 강의 fallback - userId: %s", user_id)
         popular = sorted(
-            all_courses,
-            key=lambda c: c.enrollmentCount,
-            reverse=True
+            (
+                course for course in all_courses
+                if course.status == "ACTIVE" and course.id not in exclude_ids
+            ),
+            key=lambda course: (-course.enrollmentCount, course.id),
         )[:self.MAX_RECOMMEND_COUNT]
 
         return RecommendResponse(
             userId=user_id,
             recommendedCourses=popular,
             basedOnCategory=None,
+            basedOnCategories=[],
             message="인기 강의 추천입니다"
         )
 

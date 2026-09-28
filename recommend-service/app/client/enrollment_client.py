@@ -1,5 +1,7 @@
 import httpx
 import logging
+from pydantic import ValidationError
+from typing import Optional
 from app.config.settings import settings
 from app.model.schemas import EnrollmentHistoryResponse
 
@@ -15,7 +17,9 @@ class EnrollmentServiceClient:
     def __init__(self):
         self.base_url = settings.enrollment_service_url
 
-    async def get_enrollment_history(self, user_id: int) -> EnrollmentHistoryResponse:
+    async def get_enrollment_history(
+        self, user_id: int
+    ) -> Optional[EnrollmentHistoryResponse]:
         """
         GET /enrollments/internal/history/{userId}
         사용자의 수강 중인 강의 ID 목록 조회
@@ -27,10 +31,9 @@ class EnrollmentServiceClient:
                 response.raise_for_status()
                 data = response.json()
                 return EnrollmentHistoryResponse(**data)
-        except httpx.HTTPError as e:
+        except (httpx.HTTPError, ValidationError, ValueError, TypeError) as e:
             logger.error(f"[EnrollmentClient] 수강 이력 조회 실패 - userId: {user_id}, error: {e}")
-            # 실패 시 빈 이력 반환 (추천 서비스는 비핵심 기능)
-            return EnrollmentHistoryResponse(userId=user_id, activeCourseIds=[])
+            return None
 
 
 enrollment_client = EnrollmentServiceClient()
