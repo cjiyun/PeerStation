@@ -33,6 +33,11 @@ class EnrollmentHistoryResponse(BaseModel):
     activeCourseIds: List[int]
 
 
+class RecommendationDataResponse(BaseModel):
+    enrolledCourses: List[CourseResponse]
+    candidateCourses: List[CourseResponse]
+
+
 class RecommendResponse(BaseModel):
     userId: int
     recommendedCourses: List[CourseResponse]

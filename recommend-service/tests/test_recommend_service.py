@@ -3,7 +3,7 @@ from decimal import Decimal
 from unittest.mock import AsyncMock
 
 from fastapi import HTTPException
-from app.model.schemas import EnrollmentHistoryResponse
+from app.model.schemas import EnrollmentHistoryResponse, RecommendationDataResponse
 from app.model.schemas import CourseCategory, CourseResponse
 from app.service.recommend_service import RecommendService
 
@@ -87,7 +87,10 @@ class RecommendServiceFlowTest(unittest.IsolatedAsyncioTestCase):
         service = RecommendService()
         service._load_inputs = AsyncMock(return_value=(
             EnrollmentHistoryResponse(userId=7, activeCourseIds=[]),
-            [course(1, CourseCategory.BACKEND, 10)],
+            RecommendationDataResponse(
+                enrolledCourses=[],
+                candidateCourses=[course(1, CourseCategory.BACKEND, 10)],
+            ),
         ))
 
         response = await service.get_recommendations(7)

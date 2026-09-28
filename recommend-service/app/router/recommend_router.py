@@ -21,6 +21,11 @@ def get_authenticated_user_id(token_payload: dict) -> int:
     )
 
 
+@router.get("/health", include_in_schema=False)
+async def health_check():
+    return {"status": "UP", "service": "recommend-service"}
+
+
 @router.get("/{user_id}", response_model=RecommendResponse)
 async def get_recommendations(
     user_id: int,
@@ -41,8 +46,3 @@ async def get_recommendations(
 
     logger.info(f"[Router] 추천 요청 - userId: {user_id}")
     return await recommend_service.get_recommendations(user_id)
-
-
-@router.get("/health", include_in_schema=False)
-async def health_check():
-    return {"status": "UP", "service": "recommend-service"}

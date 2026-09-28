@@ -2,10 +2,13 @@ import unittest
 
 from fastapi import HTTPException
 
-from app.router.recommend_router import get_authenticated_user_id
+from app.router.recommend_router import get_authenticated_user_id, router
 
 
 class RecommendRouterTest(unittest.TestCase):
+    def test_health_route_precedes_dynamic_user_route(self):
+        self.assertEqual("/api/recommend/health", router.routes[0].path)
+
     def test_reads_supported_user_id_claims(self):
         self.assertEqual(3, get_authenticated_user_id({"userId": 3}))
         self.assertEqual(4, get_authenticated_user_id({"user_id": "4"}))

@@ -1,5 +1,4 @@
 import logging
-import asyncio
 from collections import Counter
 from typing import Dict, List, Set, Tuple
 from fastapi import HTTPException, status
@@ -27,19 +26,23 @@ class RecommendService:
     async def get_recommendations(self, user_id: int) -> RecommendResponse:
         logger.info(f"[RecommendService] 추천 시작 - userId: {user_id}")
 
-        history, all_courses = await self._load_inputs(user_id)
-        if history is None or all_courses is None:
+        history, recommendation_data = await self._load_inputs(user_id)
+        if history is None or recommendation_data is None:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="추천에 필요한 데이터를 불러오지 못했습니다",
             )
         active_course_ids = set(history.activeCourseIds)
+        courses = (
+            recommendation_data.enrolledCourses
+            + recommendation_data.candidateCourses
+        )
 
         recommended, categories = self._rank_personalized(
-            all_courses, active_course_ids
+            courses, active_course_ids
         )
         if not recommended:
-            return self._popular_fallback(user_id, all_courses, active_course_ids)
+            return self._popular_fallback(user_id, courses, active_course_ids)
 
         logger.info(
             "[RecommendService] 추천 완료 - userId: %s, categories: %s, count: %s",
@@ -57,10 +60,13 @@ class RecommendService:
         )
 
     async def _load_inputs(self, user_id: int):
-        return await asyncio.gather(
-            enrollment_client.get_enrollment_history(user_id),
-            course_client.get_all_courses(),
+        history = await enrollment_client.get_enrollment_history(user_id)
+        if history is None:
+            return None, None
+        recommendation_data = await course_client.get_recommendation_data(
+            history.activeCourseIds
         )
+        return history, recommendation_data
 
     def _rank_personalized(
         self,
