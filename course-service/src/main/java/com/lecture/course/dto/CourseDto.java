@@ -89,13 +89,19 @@ public class CourseDto {
         }
     }
 
-    // 추천 서비스용 응답 (카테고리 기반 미수강 강의 목록)
     @Getter
     @NoArgsConstructor
     @AllArgsConstructor
-    @Builder
-    public static class RecommendResponse {
-        private List<CourseResponse> courses;
-        private Course.Category category;
+    public static class RecommendationDataRequest {
+        @NotNull
+        private List<Long> enrolledCourseIds;
+    }
+
+    @Getter
+    @AllArgsConstructor
+    public static class RecommendationDataResponse {
+        private List<CourseResponse> enrolledCourses;
+        private List<CourseResponse> candidateCourses;
+        private List<CourseResponse> popularCourses;
     }
 }

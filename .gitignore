@@ -59,6 +59,7 @@ vue-frontend/pnpm-debug.log*
 vue-frontend/package-lock.json
 vue-frontend/yarn.lock
 vue-frontend/pnpm-lock.yaml
+recommend-service/.venv/
 
 # ============================================
 # Java / Gradle / Maven

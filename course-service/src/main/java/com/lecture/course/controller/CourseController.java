@@ -92,13 +92,13 @@ public class CourseController {
     }
 
     /**
-     * GET /courses/internal/recommend - 추천 서비스용 미수강 강의 조회
-     * category: 카테고리, excludeIds: 이미 수강한 강의 ID 목록
+     * POST /courses/internal/recommendation-data - 추천 계산용 수강 자료와 후보 조회
      */
-    @GetMapping("/internal/recommend")
-    public ResponseEntity<List<CourseDto.CourseResponse>> getRecommendCourses(
-            @RequestParam Course.Category category,
-            @RequestParam(defaultValue = "") List<Long> excludeIds) {
-        return ResponseEntity.ok(courseService.getRecommendCourses(category, excludeIds));
+    @PostMapping("/internal/recommendation-data")
+    public ResponseEntity<CourseDto.RecommendationDataResponse> getRecommendationData(
+            @Valid @RequestBody CourseDto.RecommendationDataRequest request) {
+        return ResponseEntity.ok(
+                courseService.getRecommendationData(request.getEnrolledCourseIds())
+        );
     }
 }

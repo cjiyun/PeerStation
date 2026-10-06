@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from enum import Enum
 from decimal import Decimal
@@ -33,10 +33,17 @@ class EnrollmentHistoryResponse(BaseModel):
     activeCourseIds: List[int]
 
 
+class RecommendationDataResponse(BaseModel):
+    enrolledCourses: List[CourseResponse]
+    candidateCourses: List[CourseResponse]
+    popularCourses: List[CourseResponse]
+
+
 class RecommendResponse(BaseModel):
     userId: int
     recommendedCourses: List[CourseResponse]
     basedOnCategory: Optional[CourseCategory] = None
+    basedOnCategories: List[CourseCategory] = Field(default_factory=list)
     message: str
 
 

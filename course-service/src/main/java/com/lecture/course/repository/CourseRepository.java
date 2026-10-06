@@ -1,6 +1,7 @@
 package com.lecture.course.repository;
 
 import com.lecture.course.entity.Course;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -16,10 +17,15 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     // 활성 강의 전체 조회
     List<Course> findByStatus(Course.Status status);
 
-    // 카테고리별 + 특정 ID 제외 조회 (추천 서비스: 이미 수강한 강의 제외)
-    List<Course> findByCategoryAndStatusAndIdNotIn(
-            Course.Category category,
+    List<Course> findByCategoryInAndStatusAndIdNotIn(
+            List<Course.Category> categories,
             Course.Status status,
             List<Long> excludeIds
     );
+
+    List<Course> findByStatusOrderByEnrollmentCountDescIdAsc(
+            Course.Status status, Pageable pageable);
+
+    List<Course> findByStatusAndIdNotInOrderByEnrollmentCountDescIdAsc(
+            Course.Status status, List<Long> excludeIds, Pageable pageable);
 }

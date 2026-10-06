@@ -4,6 +4,7 @@ import com.lecture.course.dto.CourseDto;
 import com.lecture.course.entity.Course;
 import com.lecture.course.repository.CourseRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,22 +77,33 @@ public class CourseService {
     }
 
     /**
-     * 추천 서비스용: 카테고리별 미수강 강의 조회
-     * - excludeCourseIds: 이미 수강한 강의 ID 목록
+     * 추천 서비스가 전체 강의 목록을 조회하지 않도록 수강 자료와 추천 후보만 반환한다.
      */
-    public List<CourseDto.CourseResponse> getRecommendCourses(
-            Course.Category category, List<Long> excludeCourseIds) {
+    public CourseDto.RecommendationDataResponse getRecommendationData(
+            List<Long> enrolledCourseIds) {
 
-        List<Course> courses = excludeCourseIds.isEmpty()
-                ? courseRepository.findByCategoryAndStatus(category, Course.Status.ACTIVE)
-                : courseRepository.findByCategoryAndStatusAndIdNotIn(
-                        category, Course.Status.ACTIVE, excludeCourseIds);
+        List<Course> enrolledCourses = enrolledCourseIds.isEmpty()
+                ? List.of()
+                : courseRepository.findAllById(enrolledCourseIds);
+        List<Course.Category> categories = enrolledCourses.stream()
+                .map(Course::getCategory)
+                .distinct()
+                .toList();
+        List<Course> candidates = categories.isEmpty()
+                ? List.of()
+                : courseRepository.findByCategoryInAndStatusAndIdNotIn(
+                        categories, Course.Status.ACTIVE, enrolledCourseIds);
+        List<Course> popularCourses = enrolledCourseIds.isEmpty()
+                ? courseRepository.findByStatusOrderByEnrollmentCountDescIdAsc(
+                        Course.Status.ACTIVE, PageRequest.of(0, 5))
+                : courseRepository.findByStatusAndIdNotInOrderByEnrollmentCountDescIdAsc(
+                        Course.Status.ACTIVE, enrolledCourseIds, PageRequest.of(0, 5));
 
-        // 수강생 수 기준 내림차순 정렬
-        return courses.stream()
-                .sorted((a, b) -> b.getEnrollmentCount() - a.getEnrollmentCount())
-                .map(CourseDto.CourseResponse::from)
-                .collect(Collectors.toList());
+        return new CourseDto.RecommendationDataResponse(
+                enrolledCourses.stream().map(CourseDto.CourseResponse::from).toList(),
+                candidates.stream().map(CourseDto.CourseResponse::from).toList(),
+                popularCourses.stream().map(CourseDto.CourseResponse::from).toList()
+        );
     }
 
     private Course findCourseById(Long id) {
